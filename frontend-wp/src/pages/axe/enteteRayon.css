@@ -27,13 +27,13 @@
   width: clamp(270px, 27vw, 372px);
   aspect-ratio: 1;
   margin: 18px 0 30px;
-  border-radius: 0; /* cadres carrés : direction artistique */
+  border-radius: 18px;
   background: white;
   box-shadow: 0 0 0 1px #67e8f966, 0 0 0 7px #22d3ee14, 0 24px 56px #02061799;
 }
 .rayon-cadre--scene { background: #0d162a; }
 .rayon-cadre > a { display: block; height: 100%; }
-.rayon-cadre img { display: block; width: 100%; height: 100%; border-radius: 0; /* cadres carrés : direction artistique */ }
+.rayon-cadre img { display: block; width: 100%; height: 100%; border-radius: 18px; }
 .rayon-cadre .est-produit { object-fit: contain; padding: clamp(14px, 1.8vw, 26px); }
 .rayon-cadre .est-scene { object-fit: cover; }
 .rayon-cadre > a:hover img { outline: 2px solid #ff4791; outline-offset: -2px; }
