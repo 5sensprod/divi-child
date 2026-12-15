@@ -27,6 +27,7 @@ import AxeProductImage from "../../components/Product/AxeProductImage";
 import { AxeProductCard } from "./AxeCategoryPage";
 import VitrineMarques from "../../components/section/VitrineMarques";
 import VitrineSection from "../../components/section/VitrineSection";
+import CartesPlusieursFois from "../../components/section/CartesPlusieursFois";
 import { useTitrePage } from "../../hooks/useTitrePage";
 
 const MAX_VISIBLE_SUBCATEGORIES = 5;
@@ -594,6 +595,7 @@ const AxeShopPage = () => {
 
       <RaccourcisRayons univers={shop.featured} categories={state.categories} produits={universeProducts} />
       <VitrineSection id="nouveautes" />
+      <CartesPlusieursFois />
       <VitrineMarques />
       <VitrineSection id="coupsDeCoeur" className="bg-gray-50" />
 

@@ -20,7 +20,7 @@ import { fetchProductBySlug } from "../services/axeCatalog";
 
 // Le prix que paierait le client aujourd'hui : la promo en cours, jugée par le
 // serveur (`promo` est déjà null hors période), sinon le prix d'origine.
-const prixActuel = (p) => p.promo?.price_ttc ?? p.price_ttc;
+export const prixActuel = (p) => p.promo?.price_ttc ?? p.price_ttc;
 
 /** Vrai si l'article est dans la liste ET tient : en ligne, photo, stock, prix. */
 export const estPassCulture = (p) =>
@@ -49,7 +49,7 @@ function charger(cle, slugs, tient) {
   return caches.get(cle);
 }
 
-function useListe(cle, slugs, tient) {
+export function useListe(cle, slugs, tient) {
   const [produits, setProduits] = useState(null);
 
   useEffect(() => {
@@ -69,7 +69,7 @@ function useListe(cle, slugs, tient) {
 export const usePassCulture = () => useListe("pass", passCulture.produits, estPassCulture);
 
 // 3 ou 4× sans frais : en ligne, photo, en stock — aucun plafond de prix.
-const tientFractionne = (p) => Boolean(p?.slug && p.image && p.stock > 0 && prixActuel(p) > 0);
+export const tientFractionne = (p) => Boolean(p?.slug && p.image && p.stock > 0 && prixActuel(p) > 0);
 
 /** Les instruments de config/paiementFractionne.js qui tiennent ; `null` pendant la lecture. */
 export const usePaiementFractionne = () =>

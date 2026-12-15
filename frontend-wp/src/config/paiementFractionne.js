@@ -25,4 +25,44 @@ export const paiementFractionne = {
   texte: "Réglez-le en 3 ou 4 fois sans frais, en magasin. Conditions et modalités au comptoir.",
   // Mot pour mot, service-public.gouv.fr A18451 (relu le 16/12/2026).
   mentionLegale: "Attention ! Un crédit coûte de l’argent et doit être remboursé.",
+  // Cartes « Votre guitare dès … € par mois » (accueil et boutique). Pour
+  // chaque carte, le PLUS BAS prix parmi `candidats` (en ligne, photo, en
+  // stock) donne la mensualité : prix ÷ 4, sans frais, au centime près. Le
+  // chiffre suit donc le catalogue — jamais un montant rond posé à la main.
+  // Ajouter un article moins cher à `candidats` fait baisser le « dès ».
+  fois: 4,
+  cartes: [
+    {
+      id: "guitare",
+      titre: "Votre guitare",
+      rayon: "guitares-basses",
+      candidats: [
+        "guitare-prodipe-3-4",
+        "guitare-classique-prodipe-primera-1-2",
+        "guitare-classique-4-4-admira-paloma",
+        "prodipe-primera-4-4-son-chaud-jouabilite-facile",
+        "st-100-type-strat-sunburst",
+      ],
+    },
+    {
+      id: "piano",
+      titre: "Votre piano numérique",
+      rayon: "piano-numerique",
+      candidats: [
+        "casio-cdp-s110-piano-numerique-portable-88-touches-ponderees",
+        "casio-cdp-s110-piano-numerique-portable-88-touches",
+        "bundle-piano-numerique-casio-cdp110",
+      ],
+    },
+    {
+      id: "batterie",
+      titre: "Votre batterie",
+      rayon: "batterie-percussion",
+      candidats: [
+        "batterie-enfant-junior-16-avec-siege-rouge",
+        "nux-dm110-batterie-electronique-jouez-immediatement",
+        "pnu-dm-210",
+      ],
+    },
+  ],
 };

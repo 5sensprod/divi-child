@@ -8,6 +8,7 @@ import BrandCarousel from "../components/UI/BrandCarousel";
 import AxeCatalogSearchSection from "../components/section/AxeCatalogSearchSection";
 import FeaturedCategoriesSection from "../components/section/FeaturedCategoriesSection";
 import VitrineSection from "../components/section/VitrineSection";
+import CartesPlusieursFois from "../components/section/CartesPlusieursFois";
 import { SITE_INFO } from "../utils/constants";
 import { useTitrePage } from "../hooks/useTitrePage";
 
@@ -35,6 +36,7 @@ const Home = () => {
 
       {/* Les derniers articles mis en ligne — `catalog.php?action=latest`. */}
       <VitrineSection id="nouveautes" />
+      <CartesPlusieursFois />
 
       {/* Chiffres du catalogue — `catalog.php?action=stats`. */}
       <AnimatedStats />
