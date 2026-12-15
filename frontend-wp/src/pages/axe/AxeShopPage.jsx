@@ -27,6 +27,7 @@ import AxeProductImage from "../../components/Product/AxeProductImage";
 import { AxeProductCard } from "./AxeCategoryPage";
 import VitrineMarques from "../../components/section/VitrineMarques";
 import VitrineSection from "../../components/section/VitrineSection";
+import { useTitrePage } from "../../hooks/useTitrePage";
 
 const MAX_VISIBLE_SUBCATEGORIES = 5;
 
@@ -436,6 +437,7 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
 };
 
 const AxeShopPage = () => {
+  useTitrePage("La Boutique");
   const [state, setState] = useState({
     loading: true,
     error: null,

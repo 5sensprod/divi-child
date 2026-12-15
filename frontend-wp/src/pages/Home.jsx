@@ -9,8 +9,10 @@ import AxeCatalogSearchSection from "../components/section/AxeCatalogSearchSecti
 import FeaturedCategoriesSection from "../components/section/FeaturedCategoriesSection";
 import VitrineSection from "../components/section/VitrineSection";
 import { SITE_INFO } from "../utils/constants";
+import { useTitrePage } from "../hooks/useTitrePage";
 
 const Home = () => {
+  useTitrePage(null);
   return (
     <div>
       {/* HERO contrôlé par la page */}

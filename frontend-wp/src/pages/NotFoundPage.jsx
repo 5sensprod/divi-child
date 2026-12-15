@@ -3,8 +3,10 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Background from "../components/UI/Background";
 import Title from "../components/UI/Title";
+import { useTitrePage } from "../hooks/useTitrePage";
 
 const NotFoundPage = () => {
+  useTitrePage("Page introuvable");
   // Scroll vers le haut au chargement de la page
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });

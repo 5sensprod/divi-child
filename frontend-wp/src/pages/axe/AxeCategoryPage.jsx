@@ -28,6 +28,7 @@ import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { fetchCategoryPage } from "../../services/axeCatalog";
+import { useTitrePage } from "../../hooks/useTitrePage";
 import Background from "../../components/UI/Background";
 import EnteteRayon from "./EnteteRayon";
 import Title from "../../components/UI/Title";
@@ -95,6 +96,11 @@ const AxeCategoryPage = () => {
   }, [slug, page]);
 
   const { loading, error, data } = state;
+  // Le nom de la catégorie demandée seulement : pendant un changement de rayon,
+  // `data` porte encore l'ancienne.
+  useTitrePage(
+    error ? "Rayon introuvable" : state.requestedSlug === slug ? data?.category?.name : null,
+  );
 
   if (error) {
     return (

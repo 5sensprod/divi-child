@@ -2,8 +2,10 @@
 import React, { useEffect } from "react";
 import Background from "../components/UI/Background";
 import Title from "../components/UI/Title";
+import { useTitrePage } from "../hooks/useTitrePage";
 
 const LegalPage = () => {
+  useTitrePage("Mentions légales");
   // Scroll vers le haut au chargement de la page
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });

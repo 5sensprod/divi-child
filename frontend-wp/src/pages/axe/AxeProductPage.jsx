@@ -20,6 +20,7 @@ import WishlistButton from "../../components/UI/WishlistButton";
 import AxeRelatedProducts from "../../components/Product/AxeRelatedProducts";
 import AxeProductLinks from "../../components/Product/AxeProductLinks";
 import { libelleRupture } from "../../utils/axeAvailability";
+import { useTitrePage } from "../../hooks/useTitrePage";
 
 /**
  * Notre export ne porte pas `stock_status` — seulement un entier.
@@ -180,6 +181,7 @@ const AxeProductPage = () => {
   }, [slug]);
 
   const { loading, error, data } = state;
+  useTitrePage(error ? "Produit introuvable" : data?.product?.title);
 
   if (loading) {
     return (
