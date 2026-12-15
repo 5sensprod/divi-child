@@ -66,7 +66,7 @@ const Squelettes = ({ nombre, compacte }) =>
   Array.from({ length: nombre }, (_, i) => (
     <div
       key={i}
-      className={`animate-pulse rounded-lg bg-white/5 ${
+      className={`rounded-lg squelette-neon ${
         compacte ? "h-52 w-36 shrink-0" : "h-52"
       }`}
     />

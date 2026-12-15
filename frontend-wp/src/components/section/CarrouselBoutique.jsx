@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Sparkles } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Sparkles, Ticket } from "lucide-react";
 import { useVitrine } from "../../hooks/useVitrine";
+import { usePassCulture } from "../../hooks/usePassCulture";
 import { produitsException } from "../../config/produitsException";
 import { fetchProductBySlug } from "../../services/axeCatalog";
+import { CarrouselBoutiqueSkeleton } from "../UI/LoadingSkeleton";
 import AxePrice from "../Product/AxePrice";
 import AxeProductImage from "../Product/AxeProductImage";
 import AxeFeaturedBadge from "../Product/AxeFeaturedBadge";
@@ -39,6 +41,12 @@ function priorite(p) {
   return Number(p.stock > 0) * 4 + Number(instrument) * 2 + Number(!p.commercial_state);
 }
 
+// La diapositive pass Culture : un article de la liste, tiré au hasard à chaque
+// visite, en DEUXIÈME position. Le texte ne dit que ce qui est vérifié (voir
+// config/passCulture.js) ; la fiche produit porte la même mention.
+const TEXTE_PASS = "Pass Culture accepté en magasin : 150 € à 18 ans, 50 € à 17 ans, "
+  + "jusqu’à la veille de vos 21 ans. Le pass ne se complète pas par un autre paiement.";
+
 // Extrait en texte seul : les images, liens et styles de la fiche ne sont jamais montés.
 function extrait(html) {
   if (!html) return "";
@@ -58,6 +66,8 @@ export default function CarrouselBoutique() {
   const recentes = useVitrine("nouveautes");
   const favoris = useVitrine("coupsDeCoeur");
   const occasions = useVitrine("occasion");
+  const pass = usePassCulture();
+  const [alea] = useState(Math.random);
   const [erreurs, setErreurs] = useState([]);
   const [horsVitrines, setHorsVitrines] = useState([]);
   const listes = useMemo(() => [recentes, favoris, occasions], [recentes, favoris, occasions]);
@@ -83,8 +93,17 @@ export default function CarrouselBoutique() {
       if (slide) slide.description = description;
       else base.push({ produit, description });
     }
+    const choisi = pass?.length ? pass[Math.floor(alea * pass.length)] : null;
+    if (choisi && !erreurs.includes(choisi.image)) {
+      const deja = base.findIndex(s => s.produit.id === choisi.id);
+      const slide = deja >= 0 ? base.splice(deja, 1)[0] : { produit: choisi };
+      slide.passCulture = true;
+      slide.nouveaute = false;
+      slide.description = TEXTE_PASS;
+      base.splice(Math.min(1, base.length), 0, slide);
+    }
     return base;
-  }, [listes, horsVitrines, erreurs]);
+  }, [listes, horsVitrines, erreurs, pass, alea]);
   const [actif, setActif] = useState(null);
   const [pause, setPause] = useState(false);
   const [survol, setSurvol] = useState(false);
@@ -106,8 +125,9 @@ export default function CarrouselBoutique() {
     return () => clearTimeout(timer);
   }, [slides, index, n, pause, survol, reduit]);
 
+  if (listes.includes(null)) return <CarrouselBoutiqueSkeleton />;
   if (!n) return null;
-  const { produit, nouveaute, description } = slides[index];
+  const { produit, nouveaute, description, passCulture } = slides[index];
   const choisir = (i) => {
     setActif(slides[(i + n) % n].produit.id);
   };
@@ -127,6 +147,7 @@ export default function CarrouselBoutique() {
       <div className="axe-show-slide" aria-live={pause || reduit ? "polite" : "off"} aria-atomic="true">
         <div className="axe-show-copy">
           <div className="axe-show-labels">
+            {passCulture && <span className="axe-show-pass"><Ticket size={15} aria-hidden="true" /> Pass Culture</span>}
             {nouveaute && <span className="axe-show-new"><Sparkles size={15} aria-hidden="true" /> Nouveauté</span>}
             <AxeFeaturedBadge featured={produit.featured} />
             <AxeConditionBadge state={produit.commercial_state} />

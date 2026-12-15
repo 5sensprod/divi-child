@@ -28,10 +28,12 @@ const ICONES = { nouveautes: Sparkles, coupsDeCoeur: Heart };
 
 const LARGEUR_CARTE = "w-44 sm:w-52";
 
-export const CarteVitrine = ({ produit }) => (
+// `carre` : cadre sans coins arrondis, pour les encarts de la nouvelle
+// direction artistique (Pass Culture). Les vitrines gardent leur carte.
+export const CarteVitrine = ({ produit, carre = false }) => (
   <Link
     to={`/produit/${produit.slug || produit.id}`}
-    className={`group flex ${LARGEUR_CARTE} shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-shadow hover:shadow-lg`}
+    className={`group flex ${LARGEUR_CARTE} shrink-0 snap-start flex-col overflow-hidden ${carre ? "rounded-none" : "rounded-xl"} border border-gray-200 bg-white transition-shadow hover:shadow-lg`}
   >
     <div className="relative flex h-40 items-center justify-center bg-white sm:h-48">
       <AxeProductImage src={produit.image} alt={produit.title} />
@@ -127,7 +129,7 @@ const VitrineSection = ({ id, className = "bg-white" }) => {
             ? Array.from({ length: 6 }, (_, i) => (
                 <div
                   key={i}
-                  className={`h-72 ${LARGEUR_CARTE} shrink-0 animate-pulse rounded-xl bg-gray-200`}
+                  className={`h-72 ${LARGEUR_CARTE} shrink-0 rounded-xl squelette-neon-clair`}
                 />
               ))
             : produits.map((produit) => (

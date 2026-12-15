@@ -163,3 +163,11 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
 .axe-annonces-piste:has(> ul:only-child) { animation: none; min-width: 100%; }
 .axe-annonces-piste > ul:only-child { justify-content: flex-start; }
 .axe-annonces-piste > ul:only-child li::after { display: none; }
+
+/* Header réduit : la même barre d'infos, dans le flux du menu fixe, sous lui. */
+.axe-infos.axe-infos--repli {
+  display: block;
+  position: static;
+  margin-top: 8px;
+  margin-bottom: -8px; /* annule le py-2 du menu réduit sous la barre */
+}

@@ -1363,3 +1363,34 @@ a:focus-visible {
 .axe-rte img {
   @apply my-3 h-auto max-w-full rounded;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SQUELETTES NÉON — la direction artistique d'Axe Musique pendant les chargements
+   ═══════════════════════════════════════════════════════════════════════════
+   Un reflet rose → cyan qui balaie le bloc, au lieu du gris qui pulse.
+   `squelette-neon` sur fond bleu nuit, `squelette-neon-clair` sur fond blanc.
+   Sans animation si le visiteur l'a demandé : le dégradé reste, fixe. */
+.squelette-neon,
+.squelette-neon-clair {
+  background-size: 250% 100% !important;
+  animation: squelette-neon-reflet 1.6s linear infinite;
+}
+/* `!important` sur le fond : le squelette se pose sur des blocs qui ont déjà
+   le leur (cadre blanc du carrousel, dégradé des vignettes de rayon). */
+.squelette-neon {
+  background-color: #101a33 !important;
+  background-image: linear-gradient(110deg, #ff3fd11a 20%, #31d1ff47 45%, #ff3fd11a 70%) !important;
+  box-shadow: 0 0 0 1px #31d1ff26, 0 0 18px #ff3fd11f;
+}
+.squelette-neon-clair {
+  background-color: #fff !important;
+  background-image: linear-gradient(110deg, #ffe3f6 20%, #d2f5ff 45%, #ffe3f6 70%) !important;
+  box-shadow: 0 0 0 1px #ff3fd11c;
+}
+@keyframes squelette-neon-reflet {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .squelette-neon, .squelette-neon-clair { animation: none; }
+}

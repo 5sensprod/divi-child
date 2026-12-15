@@ -45,6 +45,8 @@ function lire(slug, page) {
 export function usePhotoRayon(slug, image, produit) {
   const [erreurs, setErreurs] = useState([]);
   const [secours, setSecours] = useState(null);
+  // Recherche terminée sans photo (ou en panne) : le repli s'affiche, plus le squelette.
+  const [fini, setFini] = useState(false);
   const source = [image, produit, secours].find(url => url && !erreurs.includes(url));
 
   useEffect(() => {
@@ -57,10 +59,16 @@ export function usePhotoRayon(slug, image, produit) {
         if (photo && actif) setSecours(photo);
         if (photo || !suite) break;
       }
+      if (actif) setFini(true);
     }
-    chercher().catch(() => { /* Le pictogramme reste visible en cas de panne. */ });
+    chercher().catch(() => { if (actif) setFini(true); });
     return () => { actif = false; };
   }, [slug, source, erreurs]);
 
-  return { source, echec: () => setErreurs(prev => [...prev, source]) };
+  return {
+    source,
+    // Vrai tant qu'une photo est encore cherchée : l'appelant montre son squelette.
+    chargement: Boolean(slug) && !source && !fini,
+    echec: () => setErreurs(prev => [...prev, source]),
+  };
 }

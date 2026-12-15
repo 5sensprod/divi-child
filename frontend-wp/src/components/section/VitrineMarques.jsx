@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useVitrine } from "../../hooks/useVitrine";
 import { CarteVitrine } from "./VitrineSection";
+import { VitrineMarquesSkeleton } from "../UI/LoadingSkeleton";
 import "./vitrineMarques.css";
 
 // La source des coups de cœur et celle des nouveautés sont déjà triées
@@ -72,6 +73,7 @@ export default function VitrineMarques() {
     });
   }, [index, n, reduit]);
 
+  if (favoris === null || derniers === null) return <VitrineMarquesSkeleton />;
   if (!courant) return null;
   const choisir = i => {
     setId(groupes[(i + n) % n].marque.id);

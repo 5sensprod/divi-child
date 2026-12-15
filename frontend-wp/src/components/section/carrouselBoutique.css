@@ -122,3 +122,18 @@
   .axe-show-extrait { font-size: 14px; margin: 6px auto 12px; }
   .axe-show-copy:has(.axe-show-extrait) h2 { font-size: 23px; }
 }
+
+/* Pastille de la diapositive pass Culture : rose néon, comme le ticket du bandeau. */
+.axe-show-pass {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px;
+  border: 1px solid #f472b6;
+  border-radius: 999px;
+  background: #ec48991f;
+  color: #fbcfe8;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 0 14px #ff3fd133;
+}

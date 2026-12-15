@@ -17,7 +17,7 @@ function horairesDuJour() {
   }
 }
 
-export default function InfosMagasin() {
+export default function InfosMagasin({ repli = false }) {
   const [horaires, setHoraires] = useState(horairesDuJour);
 
   useEffect(() => {
@@ -31,7 +31,7 @@ export default function InfosMagasin() {
   }, []);
 
   return (
-    <section className="axe-infos" aria-label="Informations pratiques">
+    <section className={repli ? "axe-infos axe-infos--repli" : "axe-infos"} aria-label="Informations pratiques">
       <div className="container-divi">
         <p className="axe-horaires">
           <Clock3 size={15} aria-hidden="true" />

@@ -4,11 +4,11 @@ import { Music2 } from "lucide-react";
 import "./raccourcisRayons.css";
 
 export function Vignette({ rayon, titre, image, produit, Icone = Music2 }) {
-  const { source, echec } = usePhotoRayon(rayon.slug, image, produit);
+  const { source, echec, chargement } = usePhotoRayon(rayon.slug, image, produit);
 
   return (
     <Link to={`/categorie-produit/${encodeURIComponent(rayon.slug)}`}>
-      <span className="axe-rayon-photo">
+      <span className={`axe-rayon-photo${chargement ? " squelette-neon-clair" : ""}`}>
         {source ? (
           <img
             key={source}
@@ -17,7 +17,7 @@ export function Vignette({ rayon, titre, image, produit, Icone = Music2 }) {
             alt=""
             onError={echec}
           />
-        ) : (
+        ) : chargement ? null : (
           <Icone aria-hidden="true" size={36} strokeWidth={1.5} />
         )}
       </span>

@@ -14,6 +14,50 @@ const LoadingSkeleton = () => {
   );
 };
 
+// Carrousel de la boutique (`CarrouselBoutique`) : mêmes classes que le vrai,
+// donc même hauteur — le bas de page ne saute pas quand les produits arrivent.
+export const CarrouselBoutiqueSkeleton = () => (
+  <section className="axe-show" aria-hidden="true">
+    <div className="axe-show-slide">
+      <div className="axe-show-copy space-y-4">
+        <div className="h-4 w-28 rounded-full squelette-neon" />
+        <div className="h-3 w-24 rounded squelette-neon" />
+        <div className="h-10 w-4/5 rounded squelette-neon" />
+        <div className="h-10 w-3/5 rounded squelette-neon" />
+        <div className="flex gap-4 pt-2">
+          <div className="h-9 w-28 rounded squelette-neon" />
+          <div className="h-11 w-48 rounded-full squelette-neon" />
+        </div>
+      </div>
+      <div className="axe-show-disc squelette-neon" />
+    </div>
+  </section>
+);
+
+// Vitrine des marques (`VitrineMarques`) : titre réel, logos et cartes en attente.
+export const VitrineMarquesSkeleton = () => (
+  <section className="axe-marques" aria-hidden="true">
+    <div className="container-divi">
+      <div className="axe-marques-entete">
+        <div>
+          <h2>Marques à découvrir</h2>
+          <p>Les nouveautés et coups de cœur du magasin</p>
+        </div>
+      </div>
+      <div className="axe-marques-logos">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="h-[58px] w-36 shrink-0 rounded-lg squelette-neon" />
+        ))}
+      </div>
+      <div className="axe-marques-produits">
+        {Array.from({ length: 4 }, (_, i) => (
+          <div key={i} className="h-72 shrink-0 grow basis-[205px] rounded-xl squelette-neon" />
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
 // Skeleton pour les items de menu desktop
 export const MenuSkeleton = () => (
   <>

@@ -4,7 +4,7 @@ import "./ficheProduit.css";
 import { useLectureAuto } from "../../hooks/useLectureAuto";
 import React, { useEffect, useState, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, Ticket, X } from "lucide-react";
 
 import { fetchProductBySlug } from "../../services/axeCatalog";
 import Background from "../../components/UI/Background";
@@ -21,6 +21,7 @@ import AxeRelatedProducts from "../../components/Product/AxeRelatedProducts";
 import AxeProductLinks from "../../components/Product/AxeProductLinks";
 import { libelleRupture } from "../../utils/axeAvailability";
 import { useTitrePage } from "../../hooks/useTitrePage";
+import { estPassCulture } from "../../hooks/usePassCulture";
 
 /**
  * Notre export ne porte pas `stock_status` — seulement un entier.
@@ -268,6 +269,14 @@ const AxeProductPage = () => {
                 <StockBadge {...stockProps(product)} size="md" showQuantity />
                 <WishlistButton product={product} iconSize={23} className="rounded-full bg-white p-3" />
               </div>
+              {/* Seulement pour les articles de config/passCulture.js qui tiennent
+                  (stock, prix au plus le plafond) : voir hooks/usePassCulture.js. */}
+              {estPassCulture(product) && (
+                <p className="inline-flex items-center gap-2 rounded-full border border-pink-400/60 bg-pink-500/15 px-3 py-1 text-sm font-semibold text-pink-100 shadow-[0_0_14px_#ff3fd133]">
+                  <Ticket size={16} aria-hidden="true" />
+                  Réservable avec le pass Culture, en magasin
+                </p>
+              )}
               <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
                 {product.sku && <span>Réf. {product.sku}</span>}
                 {categories.map(c => <Link key={c.id} to={`/categorie-produit/${c.slug}`} className="hover:text-cyan-200 underline underline-offset-4">{c.name.replace(/^\*\s*/, "")}</Link>)}

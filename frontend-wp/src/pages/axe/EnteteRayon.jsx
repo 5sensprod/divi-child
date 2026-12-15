@@ -17,10 +17,10 @@ const ordre = ["guitares-basses-guitares-electriques", "guitares-folk", "guitare
 const lien = rayon => `/categorie-produit/${rayon.slug}`;
 
 function Vignette({ rayon, pret }) {
-  const { source, echec } = usePhotoRayon(pret ? rayon.slug : null, rayon.image);
+  const { source, echec, chargement } = usePhotoRayon(pret ? rayon.slug : null, rayon.image);
   return (
     <Link to={lien(rayon)}>
-      <span className="rayon-visuel">
+      <span className={`rayon-visuel${!pret || chargement ? " squelette-neon" : ""}`}>
         {source ? <img key={source} src={source} alt="" onError={echec}
           className={source === rayon.image ? "object-cover" : "object-contain bg-white"} />
           : null}
@@ -28,6 +28,30 @@ function Vignette({ rayon, pret }) {
       <strong>{nom(rayon.name)}</strong>
       <small>{rayon.product_count} article{rayon.product_count > 1 ? "s" : ""}</small>
     </Link>
+  );
+}
+
+// Fondu enchaîné du grand cadre : l'image sortante reste dessous le temps que
+// l'entrante apparaisse, au lieu d'être remplacée d'un coup. Pile de deux au
+// plus ; la sortante s'efface à la fin de son animation (ou tout de suite si
+// le visiteur a demandé moins d'animations : aucune animation ne court alors).
+function ImageFondue({ image, className, alt, onError }) {
+  const [pile, setPile] = useState([{ image, className, alt }]);
+  useEffect(() => {
+    setPile(p => (p[p.length - 1].image === image ? p : [p[p.length - 1], { image, className, alt }]));
+  }, [image, className, alt]);
+  const sans = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const visibles = sans ? pile.slice(-1) : pile;
+  return (
+    <span className="rayon-fondu">
+      {visibles.map((d, i) => {
+        const sortante = i < visibles.length - 1;
+        return <img key={d.image} src={d.image} alt={sortante ? "" : d.alt}
+          className={`${d.className} ${sortante ? "rayon-sortante" : "rayon-entrante"}`}
+          onError={sortante ? undefined : onError}
+          onAnimationEnd={sortante ? () => setPile(p => p.slice(-1)) : undefined} />;
+      })}
+    </span>
   );
 }
 
@@ -90,7 +114,7 @@ export default function EnteteRayon({ data, fil }) {
 
   const cible = produit ? `/produit/${produit.slug}` : courante?.rayon ? lien(courante.rayon) : null;
   const visuel = courante && (
-    <img key={courante.image} src={courante.image} alt={produit ? produit.title : ""}
+    <ImageFondue image={courante.image} alt={produit ? produit.title : ""}
       className={courante.scene ? "est-scene" : "est-produit"} onError={echec(courante.image)} />
   );
 
@@ -111,7 +135,11 @@ export default function EnteteRayon({ data, fil }) {
               <Title tag="h1" bold mode="oceanNight" showAnimation={false}>{nom(category.name)}</Title>
               <p>{total} référence{total > 1 ? "s" : ""}{rayons.length > 0 && ` · ${rayons.length} rayon${rayons.length > 1 ? "s" : ""}`}</p>
               {produit ? <Link {...auto.interactions} className="rayon-vedette" to={cible}>
-                <div>
+                {/* Petite photo : la carte se lit seule, sur mobile où le cadre
+                    passe au-dessus, comme sur desktop. Même image que le cadre. */}
+                <img key={"v" + courante.cle} src={produit.image} alt="" className="rayon-texte"
+                  onError={echec(produit.image)} />
+                <div key={courante.cle} className="rayon-texte">
                   <small>{produit.featured ? "Coup de cœur" : courante.autre ? "Dans ce rayon" : "Dernières mises en ligne"}</small>
                   <strong>{produit.title}</strong>
                   <AxePrice product={produit} size="sm" />

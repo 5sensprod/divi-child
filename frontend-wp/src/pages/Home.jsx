@@ -48,6 +48,9 @@ const Home = () => {
           l'est, ou que l'action n'est pas sur le serveur. */}
       <VitrineSection id="coupsDeCoeur" className="bg-gray-50" />
 
+      {/* Idées que le pass Culture paie en entier — liste de slugs dans
+          `config/passCulture.js`, prix et stock lus dans `catalog.php`. */}
+
       {/* « Notre catalogue », avec sa barre de recherche, à l'ancre
           `#ProduitsVedettes`. */}
       <AxeCatalogSearchSection />

@@ -19,6 +19,7 @@ import {
 import MegaMenu from "./MegaMenu";
 import HeaderWishlistButton from "../navigation/HeaderWishlistButton";
 import HeaderTopBar from "./HeaderTopBar";
+import InfosMagasin from "./InfosMagasin";
 import { VitrinePanneau } from "./VitrineProduits";
 
 const Navigation = ({
@@ -213,6 +214,13 @@ const Navigation = ({
             onClose={fermerVitrine}
           />
         )}
+
+        {/* Header réduit : le bandeau du haut se replie, mais horaires du jour,
+            paiements acceptés (Pass Culture, 3 ou 4× sans frais) et Facebook
+            restent visibles, sous le menu — info importante pour venir en
+            magasin. Pas sur la fiche produit, dont le header est toujours
+            réduit et qui réserve juste la hauteur du menu. */}
+        {compactHeader && !fixedCompact && <InfosMagasin repli />}
       </nav>
 
       {/* Menu Mobile */}
