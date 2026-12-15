@@ -32,6 +32,8 @@ import { Search as SearchIcon, X } from "lucide-react";
 import { MIN_QUERY, useAxeSearch } from "../../hooks/useAxeSearch";
 import AxePrice from "../Product/AxePrice";
 import AxeProductImage from "../Product/AxeProductImage";
+import AxeConditionBadge from "../Product/AxeConditionBadge";
+import AxeFeaturedBadge from "../Product/AxeFeaturedBadge";
 import AxeSaleBadge from "../Product/AxeSaleBadge";
 import Modal from "../UI/Modal";
 import Pagination from "../UI/Pagination";
@@ -211,8 +213,14 @@ const AxeSearchResult = ({ product, onNavigate }) => (
         {product.sku && (
           <p className="font-mono text-xs text-gray-400">{product.sku}</p>
         )}
-        {/* `search` porte `sale_state` comme les autres actions. */}
-        <AxeSaleBadge state={product.sale_state} />
+        {/* `search` porte `sale_state` et `featured` comme les autres
+            actions. Les deux peuvent tomber ensemble : un produit soldé peut
+            être un coup de cœur. */}
+        <div className="flex flex-wrap items-center gap-1">
+          <AxeConditionBadge state={product.commercial_state} />
+          <AxeSaleBadge state={product.sale_state} />
+          <AxeFeaturedBadge featured={product.featured} />
+        </div>
       </div>
       {product.stock > 0 && (
         <p className="mt-1 text-xs text-green-600">✓ En stock</p>

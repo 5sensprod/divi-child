@@ -21,9 +21,12 @@ import {
 } from "../../services/axeCatalog";
 import Background from "../../components/UI/Background";
 import Breadcrumb from "../../components/UI/Breadcrumb";
-import Title from "../../components/UI/Title";
+import RaccourcisRayons from "../../components/section/RaccourcisRayons";
+import CarrouselBoutique from "../../components/section/CarrouselBoutique";
 import AxeProductImage from "../../components/Product/AxeProductImage";
 import { AxeProductCard } from "./AxeCategoryPage";
+import VitrineMarques from "../../components/section/VitrineMarques";
+import VitrineSection from "../../components/section/VitrineSection";
 
 const MAX_VISIBLE_SUBCATEGORIES = 5;
 
@@ -432,43 +435,6 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
   );
 };
 
-const BrandStrip = ({ brands }) => {
-  if (brands.length === 0) return null;
-
-  return (
-    <section className="mt-12 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-600">
-          Les signatures du catalogue
-        </p>
-        <h2 className="mt-1 text-xl font-bold text-gray-950">
-          Marques à découvrir
-        </h2>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {brands.map((brand) => (
-          <div
-            key={brand.name}
-            className="flex h-16 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 px-4 text-center text-sm font-semibold text-gray-700 transition-colors hover:border-pink-200 hover:bg-pink-50"
-          >
-            {brand.image ? (
-              <img
-                src={brand.image}
-                alt={brand.name}
-                className="max-h-9 max-w-full object-contain"
-                loading="lazy"
-              />
-            ) : (
-              brand.name
-            )}
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-};
-
 const AxeShopPage = () => {
   const [state, setState] = useState({
     loading: true,
@@ -605,27 +571,6 @@ const AxeShopPage = () => {
     return selection;
   }, [shop.featured, universeProducts]);
 
-  const showcaseBrands = useMemo(() => {
-    const occurrences = new Map();
-
-    Object.values(universeProducts)
-      .flat()
-      .forEach((product) => {
-        const brand = product.brand;
-        if (!brand?.name) return;
-        const current = occurrences.get(brand.name) || {
-          ...brand,
-          count: 0,
-        };
-        current.count += 1;
-        occurrences.set(brand.name, current);
-      });
-
-    return [...occurrences.values()]
-      .sort((left, right) => right.count - left.count)
-      .slice(0, 12);
-  }, [universeProducts]);
-
   const breadcrumbItems = [
     { label: "Accueil", path: "/" },
     { label: "Boutique" },
@@ -640,25 +585,15 @@ const AxeShopPage = () => {
             <Breadcrumb items={breadcrumbItems} />
           </div>
 
-          <div className="text-center">
-            <Title
-              tag="h1"
-              className="mb-2 text-white drop-shadow-lg"
-              animationType="none"
-              gradient="ocean"
-              mode="oceanNight"
-              bold="true"
-            >
-              La boutique
-            </Title>
-            <p className="text-base text-white/80">
-              {state.loading
-                ? "Organisation des rayons..."
-                : `${shop.featured.length} univers principaux · ${shop.visibleCount} catégories`}
-            </p>
-          </div>
+          <h1 className="sr-only">La boutique</h1>
+          <CarrouselBoutique />
         </div>
       </section>
+
+      <RaccourcisRayons univers={shop.featured} categories={state.categories} produits={universeProducts} />
+      <VitrineSection id="nouveautes" />
+      <VitrineMarques />
+      <VitrineSection id="coupsDeCoeur" className="bg-gray-50" />
 
       <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-10">
         <div className="container-divi">
@@ -684,7 +619,7 @@ const AxeShopPage = () => {
                 </h2>
                 <p className="mt-1 text-sm text-gray-500">
                   Retrouvez directement les familles les plus recherchées et
-                  leurs principaux sous-rayons.
+                  leurs principaux rayons.
                 </p>
               </div>
 
@@ -700,8 +635,6 @@ const AxeShopPage = () => {
                   />
                 ))}
               </div>
-
-              <BrandStrip brands={showcaseBrands} />
 
               {showcaseProducts.length > 0 && (
                 <section className="mt-12">

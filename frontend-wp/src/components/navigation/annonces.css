@@ -1,0 +1,165 @@
+/* Partager les 36 px de HeaderTopBar avec les entrées de vitrine.
+   Quand la navigation se compacte, HeaderTopBar est démonté. */
+.axe-annonces { display: none; }
+header.axe-avec-annonces nav.z-navigation > div:first-child > .container-divi.h-9 {
+  justify-content: flex-end;
+}
+header.axe-avec-annonces nav.z-navigation > div:first-child > .container-divi.h-9 > :is(p, ul) {
+  display: none;
+}
+header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-divi.h-9) .axe-annonces {
+  display: flex;
+}
+.axe-annonces {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-navigation);
+  align-items: center;
+  height: 36px;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 8px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(105deg, #a70956, #501549 48%, #10495e);
+}
+@media (min-width: 1024px) {
+  .axe-annonces {
+    right: 610px;
+    max-width: calc(80rem - 610px);
+    padding-left: 1.5rem;
+    background: linear-gradient(105deg, #a70956, #501549 48%, transparent);
+  }
+}
+@media (min-width: 1400px) {
+  .axe-annonces { max-width: calc(90rem - 610px); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .axe-annonces { right: 550px; }
+}
+.axe-annonces button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: #09091d55;
+}
+.axe-annonces :focus-visible { outline: 2px solid #67e8f9; outline-offset: -2px; }
+.axe-annonces-fenetre {
+  overflow: hidden;
+  flex: 1;
+  mask-image: linear-gradient(90deg, transparent, black 18px, black calc(100% - 18px), transparent);
+}
+.axe-annonces-piste, .axe-annonces-liste, .axe-annonces-liste li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.axe-annonces-piste {
+  width: max-content;
+  min-width: 200%;
+  animation: axe-defilement 26s linear infinite;
+}
+.axe-annonces-liste { flex: 1; justify-content: space-around; }
+.axe-annonces-liste li { gap: 8px; padding-inline: 20px; }
+.axe-annonces-liste svg { color: #a5f3fc; }
+.axe-annonces-liste li::after {
+  content: "";
+  margin-left: 28px;
+  width: 5px;
+  height: 5px;
+  background: #f9a8d4;
+  transform: rotate(45deg);
+}
+@keyframes axe-defilement { to { transform: translateX(-50%); } }
+.axe-annonces:hover .axe-annonces-piste,
+.axe-annonces-fenetre:focus-visible .axe-annonces-piste {
+  animation-play-state: paused;
+}
+.axe-annonces[data-pause="true"] .axe-annonces-piste { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .axe-annonces-piste { animation: none; min-width: 100%; }
+  .axe-annonces-fenetre { overflow-x: auto; scrollbar-width: none; }
+  .axe-annonces button, .axe-annonces-liste[aria-hidden="true"] { display: none; }
+}
+
+/* HeaderTopBar occupe 36 px + 1 px de bordure. On conserve les 128 px
+   réservés par les pages, y compris avec deux lignes d'infos sur mobile. */
+.axe-avec-annonces {
+  --infos-hauteur: 30px;
+  --menu-hauteur: 60px;
+}
+.axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) {
+  --nav-height: var(--menu-hauteur);
+  padding-bottom: 0;
+}
+.axe-avec-annonces nav.z-navigation > div:first-child:has(> .container-divi.h-9) {
+  margin-bottom: var(--infos-hauteur);
+}
+.axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) .logo-container {
+  zoom: .48;
+  vertical-align: middle;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) .logo-container { zoom: .66; }
+}
+.axe-infos {
+  display: none;
+  position: fixed;
+  inset: 37px 0 auto;
+  z-index: var(--z-navigation);
+  height: var(--infos-hauteur);
+  background: #10182eef;
+  color: #cbd5e1;
+  font-size: 13px;
+  border-bottom: 1px solid #ffffff20;
+}
+.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-divi.h-9) .axe-infos {
+  display: block;
+}
+.axe-infos .container-divi {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  height: 100%;
+}
+.axe-infos p, .axe-infos a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.axe-infos strong { font-weight: 600; color: white; }
+.axe-horaires svg { color: #67e8f9; }
+.axe-paiements { justify-self: center; }
+.axe-paiements svg { color: #f9a8d4; }
+.axe-paiements strong:last-child::before {
+  content: "·";
+  margin-right: 7px;
+  color: #f9a8d4;
+}
+.axe-paiements svg:nth-of-type(2) { margin-left: 8px; }
+.axe-infos a { color: #a5f3fc; font-weight: 600; min-height: 26px; }
+.axe-infos a:hover { color: white; text-decoration: underline; }
+.axe-infos a:focus-visible { outline: 2px solid #67e8f9; outline-offset: 1px; }
+@media (max-width: 1023px) {
+  .axe-infos { font-size: 12px; }
+  .axe-infos p { gap: 5px; }
+}
+@media (max-width: 767px) {
+  .axe-avec-annonces { --infos-hauteur: 39px; --menu-hauteur: 52px; }
+  .axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) .logo-container { zoom: .44; }
+  .axe-infos { font-size: clamp(10px, 3.2vw, 12px); line-height: 1.25; }
+  .axe-infos .container-divi { grid-template-columns: 1fr auto; }
+  .axe-paiements { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+  .axe-paiements strong::before { content: "·"; margin-right: 5px; color: #f9a8d4; }
+  .axe-paiements svg:nth-of-type(2) { display: none; }
+  .axe-infos a { min-height: 0; gap: 4px; padding-block: 4px; margin-block: -4px; }
+  .axe-infos svg { width: 13px; height: 13px; }
+}
+.axe-annonces-piste:has(> ul:only-child) { animation: none; min-width: 100%; }
+.axe-annonces-piste > ul:only-child { justify-content: flex-start; }
+.axe-annonces-piste > ul:only-child li::after { display: none; }

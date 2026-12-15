@@ -1,3 +1,5 @@
+import InfosMagasin from "../navigation/InfosMagasin";
+import Annonces from "../navigation/Annonces";
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useSiteMenu } from "../../context/MenuContext";
@@ -44,7 +46,7 @@ const Header = () => {
   }));
 
   return (
-    <header className="relative">
+    <header className={isProductPage ? "relative" : "relative axe-avec-annonces"}>
       <div className="z-navigation">
         <Navigation
           menuItems={menuItems}
@@ -56,6 +58,9 @@ const Header = () => {
           {...HEADER_CONFIG.navigation}
         />
       </div>
+
+      {!isProductPage && <Annonces />}
+      {!isProductPage && <InfosMagasin />}
 
       <AxeSearch isOpen={isSearchOpen} onClose={handleSearchClose} />
     </header>

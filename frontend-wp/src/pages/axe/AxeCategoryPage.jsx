@@ -13,7 +13,7 @@
 // l'export et figés au premier envoi. Une URL WordPress connue ne résout donc
 // pas ici, et c'est pour cela que le menu et les pages basculent ENSEMBLE.
 //
-// Pas d'images : elles ne sont pas encore exportées (§7 du contrat d'export).
+// Les photos de rayon sont résolues par EnteteRayon via le catalogue.
 //
 // Pas de TRI, contrairement à la page WooCommerce : le sien travaille sur la
 // liste complète, chargée d'un bloc. Ici la liste est paginée côté serveur —
@@ -24,16 +24,19 @@
 // explique pourquoi ce choix a été préféré au silence.
 
 import React, { useEffect, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { fetchCategoryPage } from "../../services/axeCatalog";
 import Background from "../../components/UI/Background";
-import Breadcrumb from "../../components/UI/Breadcrumb";
+import EnteteRayon from "./EnteteRayon";
 import Title from "../../components/UI/Title";
 import AxeProductImage from "../../components/Product/AxeProductImage";
+import AxeConditionBadge from "../../components/Product/AxeConditionBadge";
+import AxeFeaturedBadge from "../../components/Product/AxeFeaturedBadge";
 import AxeSaleBadge from "../../components/Product/AxeSaleBadge";
 import AxePrice from "../../components/Product/AxePrice";
+import { libelleRupture } from "../../utils/axeAvailability";
 import WishlistButton from "../../components/UI/WishlistButton";
 import AxeProductFilter, {
   DEFAULT_AXE_FILTERS,
@@ -75,11 +78,11 @@ const AxeCategoryPage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    setState((previous) => ({ ...previous, loading: true, error: null }));
+    setState(previous => ({ ...previous, loading: true, error: null, data: previous.requestedSlug === slug ? previous.data : null }));
 
-    fetchCategoryPage({ slug, page, perPage: PER_PAGE })
+    fetchCategoryPage({ slug, page, perPage: PER_PAGE, spotlight: true })
       .then((data) => {
-        if (!cancelled) setState({ loading: false, error: null, data });
+        if (!cancelled) setState({ loading: false, error: null, data, requestedSlug: slug });
       })
       .catch((error) => {
         if (!cancelled)
@@ -124,9 +127,14 @@ const AxeCategoryPage = () => {
     );
   }
 
+  // Les anciens favoris doivent également ouvrir le rayon qui contient les casques.
+  if (slug === "casques" && data?.category?.slug === slug && data.total === 0) {
+    return <Navigate replace to="/categorie-produit/casques-audio" />;
+  }
+
   const category = data?.category;
   const ancestors = data?.ancestors || [];
-  const children = data?.children || [];
+
 
   // Même fil d'Ariane que la page produit, et pour la même raison : depuis une
   // sous-catégorie, remonter à la catégorie parente ne doit pas demander le
@@ -134,6 +142,7 @@ const AxeCategoryPage = () => {
   // au parent direct ; la catégorie courante la referme, sans lien.
   const breadcrumbItems = [
     { label: "Accueil", path: "/" },
+    { label: "Boutique", path: "/shop" },
     ...ancestors.map((ancestor) => ({
       label: ancestor.name,
       path: `/categorie-produit/${ancestor.slug}`,
@@ -152,35 +161,11 @@ const AxeCategoryPage = () => {
 
   return (
     <div>
-      {/* Bandeau — titre et décompte, comme la page WooCommerce */}
-      <section className="relative overflow-hidden page-content pt-32 pb-6 md:pt-36 md:pb-6">
-        <Background variant="ocean-night" opacity={1} animated={true} />
-        <div className="container-divi relative z-10">
-          {!loading && (
-            <div className="mb-4 flex justify-end">
-              <Breadcrumb items={breadcrumbItems} />
-            </div>
-          )}
-
-          <div className="text-center">
-            <Title
-              tag="h1"
-              className="mb-2 text-white drop-shadow-lg"
-              animationType="none"
-              gradient="ocean"
-              mode="oceanNight"
-              bold="true"
-            >
-              {category?.name || "Catégorie"}
-            </Title>
-            <p className="text-base text-white/80">
-              {loading
-                ? "Chargement des produits..."
-                : `${total} produit${total > 1 ? "s" : ""} disponible${total > 1 ? "s" : ""}`}
-            </p>
-          </div>
-        </div>
-      </section>
+      {category && state.requestedSlug === slug ? (
+        <EnteteRayon key={slug} data={data} fil={breadcrumbItems} />
+      ) : (
+        <div className="h-52 bg-slate-900" aria-hidden="true" />
+      )}
 
       <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-6">
         <div className="container-divi">
@@ -188,26 +173,6 @@ const AxeCategoryPage = () => {
             <p className="mb-6 max-w-4xl text-sm text-gray-600">
               {category.description}
             </p>
-          )}
-
-          {/* Sous-catégories : seules celles qui portent des produits
-              remontent du serveur — proposer une branche vide est une impasse
-              pour le visiteur. */}
-          {children.length > 0 && (
-            <div className="mb-6 flex flex-wrap gap-2">
-              {children.map((child) => (
-                <Link
-                  key={child.id}
-                  to={`/categorie-produit/${child.slug}`}
-                  className="rounded-full border border-gray-200 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm transition-colors hover:border-pink-300 hover:text-pink-600"
-                >
-                  {child.name}
-                  <span className="ml-1.5 text-gray-400">
-                    {child.product_count}
-                  </span>
-                </Link>
-              ))}
-            </div>
           )}
 
           {!loading && products.length > 0 && (
@@ -307,7 +272,12 @@ export const AxeProductCard = ({ product }) => {
           )}
           {/* La pastille dit l'opération ; le prix barré, lui, est rendu par
               AxePrice plus bas, à partir de `promo`. */}
+          {/* Ce que l'objet EST ; la suivante dit l'OPÉRATION en cours
+              dessus. Une occasion soldée porte les deux. */}
+          <AxeConditionBadge state={product.commercial_state} />
           <AxeSaleBadge state={product.sale_state} />
+          {/* Indépendante des deux autres : elles se cumulent toutes. */}
+          <AxeFeaturedBadge featured={product.featured} />
         </div>
 
         <div className="mb-4 flex items-start justify-between gap-3">
@@ -330,7 +300,7 @@ export const AxeProductCard = ({ product }) => {
               product.stock > 0 ? "text-emerald-600" : "text-orange-600"
             }`}
           >
-            {product.stock > 0 ? "En stock" : "Réappro"}
+            {product.stock > 0 ? "En stock" : libelleRupture(product)}
           </span>
         </div>
 

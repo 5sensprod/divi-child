@@ -1,0 +1,77 @@
+.axe-rayons {
+  background: linear-gradient(180deg, #f1f5fb, #fff);
+  border-bottom: 1px solid #e6ebf2;
+}
+.axe-rayons-liste {
+  display: flex;
+  gap: clamp(10px, 1.1vw, 18px);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c8dd transparent;
+  padding: 22px 4px 18px;
+}
+.axe-rayons-liste a {
+  flex: 1 0 116px;
+  min-width: 0;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #17213a;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.25;
+  font-weight: 700;
+  text-align: center;
+  text-wrap: balance;
+  border-radius: 14px;
+}
+.axe-rayon-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.28;
+  border-radius: 14px;
+  overflow: hidden;
+  color: #a5f3fc;
+  background: radial-gradient(ellipse at 75% 15%, #478e9f, transparent 70%),
+    linear-gradient(130deg, #984265, #312749 60%, #162339);
+  box-shadow: 0 4px 10px #111f3d20;
+}
+.axe-rayon-photo img { position: absolute; width: 100%; height: 100%; }
+.axe-rayon-ambiance { object-fit: cover; }
+.axe-rayon-produit {
+  object-fit: contain;
+  padding: 6%;
+  filter: drop-shadow(0 6px 6px #02061775);
+}
+.axe-rayons-liste a:is(:hover, :focus-visible) { color: #be185d; }
+.axe-rayons-liste a:focus-visible { outline: 2px solid #db2777; outline-offset: 2px; }
+.axe-rayons-liste a:hover .axe-rayon-photo { box-shadow: 0 0 0 2px #ec4899, 0 5px 16px #db277731; }
+@media (prefers-reduced-motion: no-preference) {
+  .axe-rayon-photo img { transition: transform .25s ease; }
+  .axe-rayons-liste a:hover img { transform: scale(1.05); }
+}
+@media (max-width: 767px) {
+  .axe-rayons-liste { gap: 10px; padding-block: 16px 12px; }
+  .axe-rayons-liste a { flex-basis: 27vw; font-size: 13px; }
+  .axe-rayon-photo { aspect-ratio: 1.08; border-radius: 12px; }
+}
+.axe-rayons-accueil { padding: 28px 0 12px; }
+.axe-rayons-accueil .axe-rayon-photo { aspect-ratio: 1.65; }
+.axe-rayons-accueil .axe-rayon-produit {
+  background: white;
+  filter: none;
+  padding: 3%;
+}
+.axe-rayons-accueil .axe-rayons-liste a { max-width: 290px; font-size: 16px; }
+@media (max-width: 767px) {
+  .axe-rayons-accueil { padding: 20px 0 8px; }
+  .axe-rayons-accueil .axe-rayons-liste a { flex-basis: 36vw; font-size: 14px; }
+  .axe-rayons-accueil .axe-rayon-photo { aspect-ratio: 1.2; }
+  .axe-rayons-accueil h2 { font-size: 18px; }
+  .axe-rayons-accueil a[href="/shop"] { font-size: 12px; }
+}

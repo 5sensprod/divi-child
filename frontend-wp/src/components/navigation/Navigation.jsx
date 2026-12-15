@@ -1,12 +1,14 @@
 // src/components/Layout/Navigation.jsx
 // Version optimisée avec séparation des responsabilités
 
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Search } from "lucide-react";
 import { MenuSkeleton } from "../UI/LoadingSkeleton";
 import { HEADER_CONFIG } from "../../config/components";
 import AxeLogo from "../logo/AxeLogo";
 import MobileMenu from "../navigation/MobileMenu";
+import "./menuRayons.css";
 import { useNavigation } from "../navigation/useNavigation";
 import {
   DesktopMenuItem,
@@ -16,6 +18,8 @@ import {
 } from "../navigation/MenuItems";
 import MegaMenu from "./MegaMenu";
 import HeaderWishlistButton from "../navigation/HeaderWishlistButton";
+import HeaderTopBar from "./HeaderTopBar";
+import { VitrinePanneau } from "./VitrineProduits";
 
 const Navigation = ({
   menuItems = [],
@@ -43,12 +47,58 @@ const Navigation = ({
   const { navigation } = HEADER_CONFIG;
   const compactHeader = fixedCompact || isScrolled;
 
+  // Le bandeau (paiement, Pass Culture, vitrines) ne vit qu'en haut de page :
+  // header compact, il se replie et emporte la vitrine ouverte avec lui.
+  const afficherBandeau = !compactHeader;
+  const [vitrineOuverte, setVitrineOuverte] = useState(null);
+
+  // ── FERMER AVEC UN DÉLAI ─────────────────────────────────────────────────
+  // Le bouton est dans le bandeau, le panneau SOUS le menu principal : pour
+  // atteindre « Toute la boutique », la souris TRAVERSE la rangée du menu.
+  // Fermer à l'entrée de cette rangée fermait donc le panneau à chaque fois,
+  // avant qu'on l'atteigne (15 décembre 2026). Quitter le bandeau ou le
+  // panneau PLANIFIE la fermeture ; y revenir l'annule. Le délai couvre la
+  // traversée, pas davantage : un survol du menu au-delà ferme bien la vitrine.
+  const minuterieFermeture = useRef(null);
+  const annulerFermeture = () => clearTimeout(minuterieFermeture.current);
+  const planifierFermeture = () => {
+    annulerFermeture();
+    minuterieFermeture.current = setTimeout(() => setVitrineOuverte(null), 350);
+  };
+  const ouvrirVitrine = (id) => {
+    annulerFermeture();
+    setVitrineOuverte(id);
+  };
+  const fermerVitrine = () => {
+    annulerFermeture();
+    setVitrineOuverte(null);
+  };
+  useEffect(() => annulerFermeture, []);
+
+  useEffect(() => {
+    if (!afficherBandeau) setVitrineOuverte(null);
+  }, [afficherBandeau]);
+
+  useEffect(() => {
+    if (!vitrineOuverte) return undefined;
+    const surTouche = (e) => {
+      if (e.key === "Escape") setVitrineOuverte(null);
+    };
+    document.addEventListener("keydown", surTouche);
+    return () => document.removeEventListener("keydown", surTouche);
+  }, [vitrineOuverte]);
+
   // Classes dynamiques optimisées
+  //
+  // Bandeau affiché : pas de marge haute, il occupe le haut du header, et la
+  // marge basse passe de 16 à 8 px. Le total — bandeau 36 px + 80 px + 8 px =
+  // 124 px — reste sous le `pt-32` (128 px) des pages boutique et catégorie :
+  // rien ne passe dessous.
   const navStateClasses = fixedCompact
     ? `${navigation.styles.background.scrolled} py-0`
     : compactHeader
       ? `${navigation.styles.background.scrolled} ${navigation.styles.padding.scrolled}`
-      : `${navigation.styles.background.normal} ${navigation.styles.padding.normal}`;
+      : `${navigation.styles.background.normal} pb-2`;
 
   const navClasses = `fixed top-0 left-0 right-0 w-full z-navigation transition-all duration-300 ${navStateClasses}`;
 
@@ -60,8 +110,22 @@ const Navigation = ({
 
   return (
     <>
-      <nav className={navClasses} translate="no">
-        <div className="container-divi">
+      <nav
+        className={navClasses}
+        translate="no"
+        onMouseLeave={() => vitrineOuverte && planifierFermeture()}
+      >
+        {afficherBandeau && (
+          <HeaderTopBar
+            vitrineOuverte={vitrineOuverte}
+            onOuvrirVitrine={ouvrirVitrine}
+          />
+        )}
+
+        <div
+          className="container-divi"
+          onMouseEnter={() => vitrineOuverte && planifierFermeture()}
+        >
           <div
             className={`grid items-center gap-2 xl:gap-4 ${heightClasses} grid-cols-3 lg:grid-cols-[auto_1fr_auto]`}
           >
@@ -109,8 +173,8 @@ const Navigation = ({
                       <MegaMenu
                         key={item.id}
                         item={item}
-                        isOpen={openDropdowns.has(item.id)}
-                        onToggle={() => openSingleDropdown(item.id)}
+                        isOpen={!vitrineOuverte && openDropdowns.has(item.id)}
+                        onToggle={() => !vitrineOuverte && openSingleDropdown(item.id)}
                         onClose={() => toggleDropdown(item.id)}
                       />
                     ))}
@@ -140,6 +204,15 @@ const Navigation = ({
             </div>
           </div>
         </div>
+
+        {vitrineOuverte && (
+          <VitrinePanneau
+            key={vitrineOuverte}
+            id={vitrineOuverte}
+            onMouseEnter={annulerFermeture}
+            onClose={fermerVitrine}
+          />
+        )}
       </nav>
 
       {/* Menu Mobile */}

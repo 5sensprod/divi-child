@@ -76,6 +76,7 @@ export async function fetchCategoryPage({
   id,
   page = 1,
   perPage = 24,
+  spotlight = false,
 } = {}) {
   return await callCatalog({
     action: "category",
@@ -83,6 +84,7 @@ export async function fetchCategoryPage({
     id,
     page,
     per_page: perPage,
+    spotlight: spotlight ? 1 : undefined,
   });
 }
 
@@ -119,6 +121,18 @@ export async function fetchCatalogStats() {
  */
 export async function fetchLatestProducts({ limit = 8 } = {}) {
   return await callCatalog({ action: "latest", limit });
+}
+
+/**
+ * Les produits cochés « Mettre en avant » dans PocketApp — le menu « Coups de
+ * cœur » du header (15 décembre 2026).
+ *
+ * L'action `featured-products` est récente : un serveur qui ne l'a pas encore
+ * reçue répond 400 « Action inconnue », et l'appel LÈVE. L'appelant traite
+ * l'échec comme une liste vide — l'entrée disparaît, rien ne casse.
+ */
+export async function fetchFeaturedProducts({ limit = 8 } = {}) {
+  return await callCatalog({ action: "featured-products", limit });
 }
 
 /**
@@ -181,4 +195,12 @@ export async function searchProducts(query, { page = 1, perPage = 12 } = {}) {
     page,
     per_page: perPage,
   });
+}
+
+export function fetchOccasions({ limit = 8 } = {}) {
+  return callCatalog({ action: "occasion", limit });
+}
+
+export function fetchPromotions({ limit = 8 } = {}) {
+  return callCatalog({ action: "promotions", limit });
 }

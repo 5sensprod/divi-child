@@ -4,6 +4,9 @@ const StockBadge = ({
   stockStatus,
   manageStock = false,
   stockQuantity = null,
+  // Le mot du cas « pas en stock », quand le magasin en a écrit un pour la
+  // fiche (`utils/axeAvailability.js`). Vide, on garde « Réappro ».
+  outOfStockLabel = "",
   size = "md",
   showQuantity = true,
   loading = false,
@@ -33,7 +36,7 @@ const StockBadge = ({
         bgColor: "bg-orange-100",
         textColor: "text-orange-800",
         dotColor: "bg-orange-500",
-        label: "Réappro",
+        label: outOfStockLabel || "Réappro",
       },
       onbackorder: {
         bgColor: "bg-orange-100",

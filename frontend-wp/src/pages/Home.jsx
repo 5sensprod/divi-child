@@ -7,6 +7,7 @@ import HeroSlider from "../components/UI/HeroSlider";
 import BrandCarousel from "../components/UI/BrandCarousel";
 import AxeCatalogSearchSection from "../components/section/AxeCatalogSearchSection";
 import FeaturedCategoriesSection from "../components/section/FeaturedCategoriesSection";
+import VitrineSection from "../components/section/VitrineSection";
 import { SITE_INFO } from "../utils/constants";
 
 const Home = () => {
@@ -30,12 +31,20 @@ const Home = () => {
           carrousel d'images sans images n'est pas un carrousel. */}
       <BrandCarousel />
 
+      {/* Les derniers articles mis en ligne — `catalog.php?action=latest`. */}
+      <VitrineSection id="nouveautes" />
+
       {/* Chiffres du catalogue — `catalog.php?action=stats`. */}
       <AnimatedStats />
 
       {/* Sélection éditoriale de PocketApp : seules les catégories marquées
           « Mise en avant » apparaissent, avec leur photo miroir si elle existe. */}
       <FeaturedCategoriesSection />
+
+      {/* Les fiches « Mettre en avant » de PocketApp —
+          `catalog.php?action=featured-products`. Absente tant qu'aucune ne
+          l'est, ou que l'action n'est pas sur le serveur. */}
+      <VitrineSection id="coupsDeCoeur" className="bg-gray-50" />
 
       {/* « Notre catalogue », avec sa barre de recherche, à l'ancre
           `#ProduitsVedettes`. */}

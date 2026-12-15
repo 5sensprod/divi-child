@@ -154,7 +154,7 @@ export const useNavigation = (menuItems = []) => {
 
           if (category && showsCatalogChildren) {
             const publishedSlugs = new Set(
-              children.map((child) => categorySlugFromUrl(child.url)),
+              menuItems.map((entry) => categorySlugFromUrl(entry.url)),
             );
             const missingChildren = buildCatalogChildren(category, item.id)
               .filter(

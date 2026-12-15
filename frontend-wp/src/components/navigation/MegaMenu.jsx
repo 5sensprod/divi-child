@@ -1,5 +1,6 @@
 // src/components/navigation/MegaMenu.jsx
 import { useState, useRef } from "react";
+import { ChevronRight } from "lucide-react";
 import { MenuLink } from "./MenuItems";
 import { capitalize } from "../../utils/format";
 
@@ -18,6 +19,7 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
     );
   }
 
+  const direct = item.reactUrl === "/shop" || item.reactUrl?.startsWith("/categorie-produit/");
   const handleMouseEnter = () => {
     if (!isOpen) onToggle();
   };
@@ -37,15 +39,27 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
     i.url?.includes("/categorie-produit/");
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="relative flex items-center" ref={menuRef}
+      onKeyDown={e => {
+        if (e.key === "Escape" && isOpen) {
+          onClose();
+          menuRef.current.querySelector("button")?.focus();
+        }
+      }}>
+      {direct && (
+        <MenuLink item={item} className="nav-link nav-link-inactive !pr-0"
+          onClick={() => { if (isOpen) onClose(); }} onMouseEnter={handleMouseEnter} />
+      )}
       <button
-        onClick={onToggle}
-        onMouseEnter={handleMouseEnter}
-        className={`nav-link nav-link-inactive flex items-center space-x-1 ${
+        aria-label={direct ? `Sous-menu ${item.title}` : undefined}
+        aria-expanded={isOpen}
+        onClick={isOpen && direct ? onClose : onToggle}
+        onMouseEnter={direct ? undefined : handleMouseEnter}
+        className={`nav-link nav-link-inactive flex items-center space-x-1 ${direct ? "!pl-1" : ""} ${
           isOpen ? "text-pink-300" : ""
         }`}
       >
-        <span>{item.title}</span>
+        {!direct && <span>{item.title}</span>}
         <svg
           className={`w-4 h-4 transition-transform duration-200 ${
             isOpen ? "rotate-180" : ""
@@ -65,11 +79,11 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
 
       {isOpen && (
         <div
-          className="absolute left-0 top-full mt-2 bg-gray-900/95 backdrop-blur-md border border-white/10 rounded-lg shadow-2xl z-dropdown animate-slide-down flex overflow-hidden"
+          className="absolute left-0 top-full bg-gray-900/95 backdrop-blur-md border border-white/10 rounded-lg shadow-2xl z-dropdown animate-slide-down flex overflow-hidden"
           onMouseLeave={handleMenuMouseLeave}
           style={
             hasNestedChildren
-              ? { minWidth: "600px", maxWidth: "900px" }
+              ? { width: "min(730px, 69vw)" }
               : { width: "288px", maxWidth: "calc(100vw - 32px)" }
           }
         >
@@ -93,43 +107,20 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
               </div>
             )}
 
-            {childrenWithKids.map((child) => (
-              <button
-                key={child.id}
-                onMouseEnter={() => setActiveChild(child)}
-                onClick={() => setActiveChild(child)}
-                className={`w-full flex items-center justify-between px-4 py-2.5 text-sm transition-colors rounded-md mx-1 ${
-                  displayedChild?.id === child.id
-                    ? "bg-white/15 text-pink-300"
-                    : "text-white/90 hover:bg-white/10 hover:text-pink-300"
-                }`}
-                style={{ width: "calc(100% - 8px)" }}
-              >
-                <div className="flex items-center gap-2">
-                  {child.image?.src && (
-                    <img
-                      src={child.image.src}
-                      alt={child.title}
-                      className="w-6 h-6 object-cover rounded flex-shrink-0"
-                      onError={(e) => (e.target.style.display = "none")}
-                    />
-                  )}
-                  <span>{capitalize(child.title)}</span>
-                </div>
-                <svg
-                  className="w-3 h-3 text-white/40 flex-shrink-0"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
+            {childrenWithKids.map(child => (
+              <div key={child.id} onMouseEnter={() => setActiveChild(child)}
+                onFocus={() => setActiveChild(child)}
+                className={`mx-1 flex items-center rounded-md text-sm ${displayedChild?.id === child.id ? "bg-white/15 text-pink-300" : "text-white/90 hover:bg-white/10"}`}>
+                {isCategory(child) && <MenuLink item={child} onClick={onClose}
+                  className="flex-1 py-3 pl-4 hover:underline underline-offset-4" />}
+                <button type="button" onClick={() => setActiveChild(child)}
+                  aria-label={`Afficher les rayons de ${child.title}`}
+                  aria-expanded={displayedChild?.id === child.id}
+                  className={`flex min-h-11 min-w-10 items-center justify-between px-3 hover:text-pink-300 ${isCategory(child) ? "" : "flex-1"}`}>
+                  {!isCategory(child) && child.title}
+                  <ChevronRight className="ml-auto" size={15} />
+                </button>
+              </div>
             ))}
 
             {childrenWithoutKids.length > 0 && (
@@ -156,7 +147,7 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
             <div className="flex-1 py-3 px-4 min-w-0">
               <div className="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
                 <h3 className="text-sm font-semibold text-pink-300">
-                  {capitalize(displayedChild.title)}
+                  {displayedChild.title}
                 </h3>
                 {isCategory(displayedChild) && (
                   <MenuLink
@@ -171,7 +162,7 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
 
               {(() => {
                 const count = displayedChild.children.length;
-                const cols = count <= 6 ? 2 : count <= 15 ? 3 : 4;
+                const cols = count <= 8 ? 2 : 3;
                 return (
                   <div
                     style={{
@@ -189,7 +180,7 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
                         className="block px-3 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-pink-300 transition-colors rounded-md"
                         onClick={onClose}
                       >
-                        {capitalize(sub.title)}
+                        {sub.title}
                       </MenuLink>
                     ))}
                   </div>

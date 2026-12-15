@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useLectureAuto } from "../../hooks/useLectureAuto";
 import { useTheme } from "../../context/ThemeContext";
 import { fetchOnlineBrands } from "../../services/axeCatalog";
 import { BrandCarouselSkeleton } from "./LoadingSkeleton";
@@ -47,6 +48,7 @@ const BrandCarousel = () => {
     .filter((b) => b.image && b.count > 0)
     .sort((a, b) => b.count - a.count);
 
+  const auto = useLectureAuto(null, 0, brandsWithImage.length > 1);
   if (axeBrands === null) return <BrandCarouselSkeleton />;
   if (brandsWithImage.length === 0) return null;
 
@@ -57,10 +59,15 @@ const BrandCarousel = () => {
 
   return (
     <section
+      ref={auto.ref}
       className="py-4 overflow-hidden relative"
       style={{
-        background: `linear-gradient(to right, ${primaryColor}12, ${secondaryColor}10, ${primaryColor}12)`,
+        // Couleur et dégradé en propriétés SÉPARÉES : mêler le raccourci
+        // `background` à `backgroundColor` fait avertir React au rerendu
+        // (le thème change les couleurs), et l'ordre d'application n'est plus
+        // garanti. Même rendu : le dégradé translucide sur fond #fafafa.
         backgroundColor: "#fafafa",
+        backgroundImage: `linear-gradient(to right, ${primaryColor}12, ${secondaryColor}10, ${primaryColor}12)`,
         borderTop: `1px solid ${primaryColor}20`,
         borderBottom: `1px solid ${primaryColor}20`,
         transition: "all 0.8s ease",
@@ -80,12 +87,12 @@ const BrandCarousel = () => {
         className="text-center text-[18px] uppercase tracking-[0.2em] mb-3 relative z-10"
         style={{ color: `${primaryColor}90`, transition: "color 0.8s ease" }}
       >
-        Nos marques partenaires
+        Nos marques partenaires {auto.bouton("Logos des marques")}
       </p>
 
       {/* Carrousel */}
       <div
-        className="overflow-hidden relative z-10"
+        className={auto.reduit ? "overflow-x-auto relative z-10" : "overflow-hidden relative z-10"}
         style={{
           WebkitMaskImage:
             "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
@@ -95,15 +102,11 @@ const BrandCarousel = () => {
       >
         <div
           className="flex items-center gap-14 w-max"
-          style={{ animation: "brandScroll 80s linear infinite" }}
-          onMouseEnter={(e) =>
-            (e.currentTarget.style.animationPlayState = "paused")
-          }
-          onMouseLeave={(e) =>
-            (e.currentTarget.style.animationPlayState = "running")
-          }
+          {...auto.interactions}
+          style={{ animation: auto.reduit ? "none" : "brandScroll 55s linear infinite",
+            animationPlayState: auto.lecture ? "running" : "paused" }}
         >
-          {doubled.map((brand, i) => (
+          {(auto.reduit ? brandsWithImage : doubled).map((brand, i) => (
             <div
               key={`${brand.id}-${i}`}
               className="flex items-center justify-center h-14 px-1 cursor-default"

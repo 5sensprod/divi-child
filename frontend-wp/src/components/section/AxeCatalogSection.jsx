@@ -23,7 +23,10 @@ import { PackageSearch } from "lucide-react";
 import { fetchCategoryWithProducts } from "../../services/axeCatalog";
 import AxePrice from "../Product/AxePrice";
 import AxeProductImage from "../Product/AxeProductImage";
+import AxeConditionBadge from "../Product/AxeConditionBadge";
+import AxeFeaturedBadge from "../Product/AxeFeaturedBadge";
 import AxeSaleBadge from "../Product/AxeSaleBadge";
+import { libelleRupture } from "../../utils/axeAvailability";
 
 const AxeCatalogSection = ({
   slug,
@@ -152,7 +155,11 @@ const AxeCatalogSection = ({
                 {/* `sale_state` vaut "" pour la quasi-totalité du catalogue :
                     la pastille ne rend alors rien, et la carte ne réserve
                     aucune place — la grille reste alignée. */}
-                <AxeSaleBadge state={product.sale_state} className="self-start" />
+                <div className="flex flex-wrap items-center gap-1 self-start">
+                  <AxeConditionBadge state={product.commercial_state} />
+                  <AxeSaleBadge state={product.sale_state} />
+                  <AxeFeaturedBadge featured={product.featured} />
+                </div>
 
                 <div className="mt-auto flex items-end justify-between gap-2 pt-3">
                   <AxePrice product={product} size="sm" />
@@ -163,7 +170,7 @@ const AxeCatalogSection = ({
                   ) : (
                     <span className="flex items-center gap-1 text-xs font-medium text-orange-600">
                       <PackageSearch className="h-3 w-3" />
-                      Réappro
+                      {libelleRupture(product)}
                     </span>
                   )}
                 </div>

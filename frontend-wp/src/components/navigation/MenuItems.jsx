@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { ChevronDown, Search, ShoppingCart, X, Menu } from "lucide-react";
 
 // Composant de lien unifié (gère React Router et liens externes)
-export const MenuLink = ({ item, className, onClick, children }) => {
+export const MenuLink = ({ item, className, onClick, onMouseEnter, children }) => {
   if (item.isReactRoute) {
     return (
-      <Link to={item.reactUrl} className={className} onClick={onClick}>
+      <Link to={item.reactUrl} className={className} onClick={onClick} onMouseEnter={onMouseEnter}>
         {children || item.title}
       </Link>
     );
@@ -155,11 +155,12 @@ export const MobileMenuItem = ({
 }) => {
   const hasChildren = item.children?.length > 0;
   const isSubmenuOpen = openMenus.has(item.id);
-  const indentClass = level > 1 ? `ml-${level * 2}` : "";
+  const indentClass = level > 1 ? "!normal-case !text-sm" : "";
   const isCategory =
     item.reactUrl?.includes("/categorie-produit/") ||
     item.url?.includes("/categorie-produit/");
 
+  const direct = isCategory || item.reactUrl === "/shop";
   if (!hasChildren) {
     return (
       <MenuLink
@@ -176,13 +177,19 @@ export const MobileMenuItem = ({
 
   return (
     <div className="mb-1">
+      <div className="flex items-center">
+      {direct && (
+        <MenuLink item={item} onClick={onClose} className={`mobile-menu-item mobile-menu-item-inactive flex-1 ${indentClass}`} />
+      )}
       <button
+        aria-expanded={isSubmenuOpen}
+        aria-label={direct ? `Sous-menu ${item.title}` : undefined}
         onClick={() => toggleSubmenu(item.id)}
-        className={`mobile-menu-item mobile-menu-item-inactive w-full flex items-center justify-between ${indentClass} ${
+        className={`mobile-menu-item mobile-menu-item-inactive ${direct ? "shrink-0" : "w-full"} flex items-center justify-between ${indentClass} ${
           isSubmenuOpen ? "text-pink-300 bg-white/5" : ""
         }`}
       >
-        <span>{item.title}</span>
+        {!direct && <span>{item.title}</span>}
         <svg
           className={`w-4 h-4 transition-transform duration-150 ${
             isSubmenuOpen ? "rotate-180 text-pink-300" : ""
@@ -199,20 +206,10 @@ export const MobileMenuItem = ({
           />
         </svg>
       </button>
+      </div>
 
       {isSubmenuOpen && (
-        <div className="mt-1 space-y-1 animate-slide-down">
-          {/* Lien "Voir tout" si c'est une catégorie */}
-          {isCategory && (
-            <MenuLink
-              item={item}
-              className={`mobile-menu-item mobile-menu-item-inactive ${indentClass} ml-4 text-pink-300 font-medium`}
-              onClick={onClose}
-            >
-              ↗ Voir tout
-            </MenuLink>
-          )}
-
+        <div className="mt-1 ml-4 border-l border-cyan-200/20 pl-1 space-y-1 animate-slide-down">
           {/* Liste des enfants */}
           {item.children.map((child) => (
             <MobileMenuItem

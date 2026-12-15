@@ -1,0 +1,78 @@
+.axe-marques {
+  padding-block: 36px;
+  color: #fff;
+  background: radial-gradient(ellipse at 2% 5%, #55163e77, transparent 46%),
+    radial-gradient(ellipse at 94% 95%, #0c748477, transparent 55%), #101b35;
+}
+.axe-marques-entete, .axe-marques-commandes, .axe-marques-logos, .axe-marques-produits {
+  display: flex;
+  gap: 12px;
+}
+.axe-marques-entete {
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.axe-marques-entete h2 { font-size: 26px; font-weight: 750; line-height: 1.2; }
+.axe-marques-entete p { margin-top: 5px; font-size: 14px; color: #ced9ef; }
+.axe-marques-commandes { gap: 6px; }
+.axe-marques-commandes button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+}
+.axe-marques-commandes svg { width: 17px; }
+.axe-marques-commandes button:hover { background: #be185d; }
+.axe-marques :focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+.axe-marques-logos, .axe-marques-produits {
+  position: relative;
+  padding: 5px;
+  margin-inline: -5px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8398b9 transparent;
+  scroll-snap-type: x proximity;
+}
+.axe-marques-logos button {
+  display: grid;
+  place-items: center;
+  flex: 1 0 116px;
+  height: 68px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 800;
+  color: #101b35;
+  opacity: .78;
+  scroll-snap-align: center;
+}
+.axe-marques-logos button:hover { opacity: 1; }
+.axe-marques-logos button[aria-pressed=true] {
+  opacity: 1;
+  box-shadow: 0 0 0 3px #f472b6;
+}
+.axe-marques-logos img { width: 100%; max-width: 128px; height: 46px; object-fit: contain; }
+.axe-marques-produits { margin-top: 12px; }
+.axe-marques-produits > a { flex: 1 0 205px; min-width: 0; }
+.axe-marques-produits > a > div:first-child { height: clamp(165px, 15vw, 215px); padding: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .axe-marques-produits { animation: marque-entree .3s ease-out; }
+  @keyframes marque-entree { from { opacity: .6; transform: translateY(4px); } }
+}
+@media (max-width: 767px) {
+  .axe-marques { padding-block: 24px; }
+  .axe-marques-entete { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+  .axe-marques-entete > div:first-child { display: contents; }
+  .axe-marques-entete h2 { font-size: 19px; }
+  .axe-marques-entete p { grid-row: 2; grid-column: 1/-1; margin: 0; font-size: 13px; }
+  .axe-marques-commandes { gap: 4px; }
+  .axe-marques-commandes button { width: 32px; height: 32px; }
+  .axe-marques-logos, .axe-marques-produits { gap: 9px; }
+  .axe-marques-logos button { height: 54px; flex-basis: 102px; padding: 8px; }
+  .axe-marques-logos img { height: 36px; }
+  .axe-marques-produits > a { flex-basis: 45%; }
+  .axe-marques-produits > a > div:first-child { height: 138px; }
+}

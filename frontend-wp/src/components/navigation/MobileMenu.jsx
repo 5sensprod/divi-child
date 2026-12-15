@@ -1,10 +1,12 @@
 // src/components/navigation/MobileMenu.jsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { MobileMenuItem } from "./MenuItems";
 import AxeLogo from "../logo/AxeLogo";
 import { MenuSkeleton } from "../UI/LoadingSkeleton";
 import { HEADER_CONFIG } from "../../config/components";
+import { EntreesVitrines } from "./HeaderTopBar";
+import { VitrineRangee } from "./VitrineProduits";
 
 const MobileMenu = ({
   menuItems,
@@ -15,6 +17,22 @@ const MobileMenu = ({
   currentTheme,
 }) => {
   const [openMobileMenus, setOpenMobileMenus] = useState(new Set());
+
+  const [vitrine, setVitrine] = useState(null);
+
+  useEffect(() => {
+    const fermer = (event) => {
+      if (event.key !== "Escape") return;
+      if (vitrine) {
+        document.querySelector(".z-mobile-menu [aria-expanded=true][data-vitrine]")?.focus();
+        setVitrine(null);
+      } else {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", fermer);
+    return () => document.removeEventListener("keydown", fermer);
+  }, [vitrine, onClose]);
 
   const toggleMobileSubmenu = (itemId) => {
     setOpenMobileMenus((prev) => {
@@ -35,10 +53,10 @@ const MobileMenu = ({
 
       {/* Menu Content */}
       <div
-        className={`fixed top-0 left-0 right-0 ${config.background} animate-slide-down`}
+        className={`fixed top-0 left-0 right-0 ${config.background} animate-slide-down flex max-h-[100dvh] flex-col`}
       >
         {/* Header avec logo */}
-        <div className="flex items-center justify-between px-4 py-4 border-b border-white/20">
+        <div className="flex shrink-0 items-center justify-between px-4 py-2 border-b border-white/20">
           <AxeLogo
             width="120"
             theme={currentTheme}
@@ -47,6 +65,8 @@ const MobileMenu = ({
             alt={siteTitle}
           />
           <button
+            aria-label="Fermer le menu"
+            autoFocus
             onClick={onClose}
             className="p-2 text-white/90 hover:text-pink-300 hover:bg-white/10 rounded-lg transition-colors active:scale-95"
           >
@@ -55,7 +75,12 @@ const MobileMenu = ({
         </div>
 
         {/* Items */}
-        <div className={`px-4 py-4 ${config.maxHeight} overflow-y-auto`}>
+        <div className={`px-4 py-4 overflow-y-auto`}>
+          <div className="mb-4 grid grid-cols-2 gap-2 text-sm text-white empty:hidden [&>button:last-child:nth-child(odd)]:col-span-2 [&>button]:min-h-9">
+            <EntreesVitrines mobile active={vitrine} ouvrir={setVitrine} />
+          </div>
+          {vitrine && <VitrineRangee key={vitrine} id={vitrine} onClose={onClose} />}
+
           {loading ? (
             <MenuSkeleton />
           ) : (

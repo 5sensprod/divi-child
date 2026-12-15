@@ -1,70 +1,24 @@
 // HeroSlider.jsx - Version complète avec thème Havana
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   HEADER_CONFIG,
   getThemeStyle,
   applyBackgroundTheme,
 } from "../../config/components";
+import { useLectureAuto } from "../../hooks/useLectureAuto";
 import HeroContent from "./HeroComponents/HeroContent";
 import HeroImage from "./HeroComponents/HeroImage";
 import { useTheme } from "../../context/ThemeContext";
 
 const HeroSlider = ({ siteTitle, siteDescription }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(false);
   const { slider } = HEADER_CONFIG;
   const { setTheme } = useTheme();
-  const intervalRef = useRef(null);
-  const timeoutRef = useRef(null);
-
-  // Fonction simple pour passer à la slide suivante
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % slider.slides.length);
-  };
-
-  // Fonction pour aller à une slide spécifique
-  const goToSlide = (index) => {
-    if (index === currentSlide) return;
-
-    setCurrentSlide(index);
-
-    // Réinitialiser l'autoplay après interaction manuelle
-    clearInterval(intervalRef.current);
-    clearTimeout(timeoutRef.current);
-
-    timeoutRef.current = setTimeout(() => {
-      // Redémarrer l'autoplay après le glissement
-      intervalRef.current = setInterval(nextSlide, slider.autoplayDelay);
-    }, 100);
-  };
-
-  // Autoplay
-  // useEffect(() => {
-  //   intervalRef.current = setInterval(nextSlide, slider.autoplayDelay);
-
-  //   return () => {
-  //     clearInterval(intervalRef.current);
-  //     clearTimeout(timeoutRef.current);
-  //   };
-  // }, []);
-
-  // Autoplay — désactivé quand la slide courante est "soldes"
-  useEffect(() => {
-    const isSoldes = slider.slides[currentSlide]?.theme === "soldes";
-
-    if (isSoldes) {
-      // On stoppe l'enchaînement du Hero, le carrousel produits gère seul
-      clearInterval(intervalRef.current);
-      return;
-    }
-
-    intervalRef.current = setInterval(nextSlide, slider.autoplayDelay);
-
-    return () => {
-      clearInterval(intervalRef.current);
-      clearTimeout(timeoutRef.current);
-    };
-  }, [currentSlide, slider.slides, slider.autoplayDelay]);
+  const goToSlide = setCurrentSlide;
+  const auto = useLectureAuto(
+    () => setCurrentSlide(i => (i + 1) % slider.slides.length),
+    slider.autoplayDelay, slider.slides.length > 1,
+  );
 
   // Apply theme - COMPLET avec tous les thèmes
   useEffect(() => {
@@ -158,7 +112,7 @@ const HeroSlider = ({ siteTitle, siteDescription }) => {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={auto.ref}>
       <div className={getContainerClass()}>
         <div className={`${slider.layout.grid} ${slider.layout.minHeight}`}>
           {/* Contenu avec effet de glissement */}
@@ -166,7 +120,7 @@ const HeroSlider = ({ siteTitle, siteDescription }) => {
             {slider.slides.map((slide, index) => (
               <div
                 key={index}
-                className="absolute inset-0 transition-transform duration-700 ease-in-out"
+                className="absolute inset-0 transition-transform duration-700 ease-in-out motion-reduce:transition-none"
                 style={{
                   transform: `translateX(${(index - currentSlide) * 100}%)`,
                   transitionDelay: "0ms",
@@ -193,7 +147,7 @@ const HeroSlider = ({ siteTitle, siteDescription }) => {
             {slider.slides.map((slide, index) => (
               <div
                 key={index}
-                className="absolute inset-0 transition-transform duration-700 ease-in-out"
+                className="absolute inset-0 transition-transform duration-700 ease-in-out motion-reduce:transition-none"
                 style={{
                   transform: `translateX(${(index - currentSlide) * 100}%)`,
                   transitionDelay: "200ms",
@@ -208,12 +162,15 @@ const HeroSlider = ({ siteTitle, siteDescription }) => {
 
       {/* Indicateurs */}
       <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 z-10">
-        <div className="flex gap-4">
+        <div className="flex items-center gap-3 text-white">
+          {auto.bouton("Diaporama d’accueil")}
           {slider.slides.map((slide, index) => {
             const isActive = index === currentSlide;
             return (
               <button
                 key={index}
+                aria-label={`Diapositive ${index + 1}`}
+                aria-current={index === currentSlide ? "true" : undefined}
                 onClick={() => goToSlide(index)}
                 className={`
                   relative w-12 h-2 rounded-full overflow-hidden cursor-pointer

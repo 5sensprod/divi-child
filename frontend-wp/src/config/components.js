@@ -42,7 +42,7 @@ export const HEADER_CONFIG = {
 
   // Configuration Hero Slider
   slider: {
-    autoplayDelay: 8000,
+    autoplayDelay: 4500,
     containerType: "divi",
 
     // Layout responsive - Simplifié avec une seule classe responsive

@@ -1,83 +1,43 @@
-// frontend-wp/src/pages/axe/AxeProductPage.jsx
-// ═══════════════════════════════════════════════════════════════════════════
-// PAGE PRODUIT — lue dans la base Axe Musique
-// ═══════════════════════════════════════════════════════════════════════════
-// Remplace `ProductPage.jsx` quand `VITE_USE_AXE_CATALOG=true`.
-//
-// ─── Elle reprend l'habillage de la page WooCommerce, DÉLIBÉRÉMENT ─────────
-// Mêmes composants (`Background`, `Breadcrumb`, `StockBadge`, `Title`), même
-// gabarit : bandeau sombre avec fil d'Ariane à droite, corps sur fond dégradé,
-// cartes blanches. Le visiteur ne doit pas pouvoir dire quelle page vient de
-// quelle source — sans quoi la bascule se verrait, et c'est précisément ce
-// qu'on ne veut pas.
-//
-// ─── Ce qui n'y est PAS, et pourquoi ──────────────────────────────────────
-//   • pas d'ajout au panier : le site est une vitrine et ne vend pas. Le
-//     bouton favori, lui, accepte désormais les deux formes de produit et est
-//     donc présent comme sur les cartes du catalogue.
-//
-// ─── Ce qui y est ENTRÉ depuis ────────────────────────────────────────────
-// Les produits liés, écartés ici tant que la règle n'était pas décidée. Elle
-// l'est : même catégorie, produit courant exclu, huit au maximum, ordre de
-// l'API — voir `AxeRelatedProducts.jsx`. Le commentaire qui disait le
-// contraire a été retiré plutôt que laissé à vieillir.
-//
-// ─── LES IMAGES DU PRODUIT SONT ARRIVÉES — 20 août 2026 ───────────────────
-// Le miroir accepte `products` depuis ce jour, et `catalog.php` rend
-// `product.image` (le rang 0) et `product.gallery` (les rangs 1..n, dans leur
-// ordre, sur CETTE action seulement). Deux URL absolues, consommées telles
-// quelles — voir `ProductGallery` plus bas.
-//
-// UN produit sur 2412 publiés est en ligne au moment où ceci s'écrit (mesuré
-// à l'inventaire du miroir) : ils partent un par un, à la main. Le bloc
-// « Image à venir » reste donc ce qu'on voit sur presque toutes les fiches, et
-// ce n'est pas une panne.
-//
-// Le LOGO DE MARQUE, lui, est arrivé : ses octets sont en ligne depuis le
-// 19 août 2026 et `catalog.php` rend `brand.image`, une URL COMPLÈTE — voir
-// `BrandBadge` plus bas. Le champ est null pour la quasi-totalité des marques,
-// et c'est le cas NORMAL : trois marques sur 288 sont synchronisées à ce jour.
-//
-// ─── LIENS ET VIDÉOS — 15 septembre 2026 ─────────────────────────────────
-// `catalog.php` rend `product.links` sur la fiche seulement, comme `gallery` :
-// une liste ordonnée de pages web et de vidéos YouTube, saisie dans PocketApp.
-// Voir `AxeProductLinks.jsx`, qui n'affiche rien quand la liste est vide.
-//
-// La description est rendue en HTML brut, comme celle de WooCommerce. Elle
-// vient de notre propre base, alimentée par notre propre export ; le jour où
-// elle deviendra saisissable par un tiers, ce `dangerouslySetInnerHTML` devra
-// être assaini.
-
-import React, { useEffect, useState } from "react";
+// Fiche vitrine. Le HTML de description provient du catalogue du magasin.
+// Assainir ce contenu avant toute ouverture de la saisie à des tiers.
+import "./ficheProduit.css";
+import { useLectureAuto } from "../../hooks/useLectureAuto";
+import React, { useEffect, useState, useRef } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ImageOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 import { fetchProductBySlug } from "../../services/axeCatalog";
 import Background from "../../components/UI/Background";
 import Breadcrumb from "../../components/UI/Breadcrumb";
 import Title from "../../components/UI/Title";
 import StockBadge from "../../components/Product/StockBadge";
+import AxeConditionBadge from "../../components/Product/AxeConditionBadge";
+import AxeFeaturedBadge from "../../components/Product/AxeFeaturedBadge";
 import AxeSaleBadge from "../../components/Product/AxeSaleBadge";
 import AxePrice from "../../components/Product/AxePrice";
 import { ProductPageBodySkeleton } from "../../components/UI/LoadingSkeleton";
 import WishlistButton from "../../components/UI/WishlistButton";
 import AxeRelatedProducts from "../../components/Product/AxeRelatedProducts";
 import AxeProductLinks from "../../components/Product/AxeProductLinks";
+import { libelleRupture } from "../../utils/axeAvailability";
 
 /**
  * Notre export ne porte pas `stock_status` — seulement un entier.
  *
  * On le traduit ici plutôt que d'ajouter un champ au contrat : le statut est
  * *calculable* à partir du stock, et le modèle cible a tranché que ce qui est
- * calculable ne se stocke pas. Un stock nul ou négatif donne « Réappro » :
- * cette vitrine ne vend pas, et `StockBadge` n'y affiche plus jamais
- * « Rupture de stock ».
+ * calculable ne se stocke pas. Un stock nul ou négatif donne « Réappro » —
+ * ou le message que le magasin a écrit pour cette fiche (`availability`,
+ * `utils/axeAvailability.js`) : cette vitrine ne vend pas, et `StockBadge` n'y
+ * affiche plus jamais « Rupture de stock ».
  */
-function stockProps(stock) {
+function stockProps(product) {
+  const stock = product.stock;
   return {
     stockStatus: stock > 0 ? "instock" : "outofstock",
     manageStock: true,
     stockQuantity: Number.isFinite(stock) ? stock : 0,
+    outOfStockLabel: libelleRupture(product),
   };
 }
 
@@ -124,162 +84,72 @@ function BrandBadge({ brand }) {
   );
 }
 
-/**
- * L'image principale du produit et sa galerie.
- *
- * ─── L'ORDRE EST LE SENS ──────────────────────────────────────────────────
- * `image` est le rang 0, `gallery` les rangs 1..n DANS LEUR ORDRE. On les
- * recompose ici en une seule liste, principale en tête : c'est le serveur qui
- * les sépare (la galerie ne voyage que sur la fiche), pas l'affichage qui les
- * distingue. `gallery` peut être absent — sur les grilles il n'est pas
- * fourni —, d'où le `|| []`.
- *
- * Les URL sont ABSOLUES et se consomment TELLES QUELLES. Aucun préfixe n'est
- * ajouté ici, et aucun nom de fichier n'est recomposé : le nom distant est
- * calculé à l'écriture, jamais deviné à la lecture.
- *
- * ─── LE REPLI EST LE CAS NORMAL ───────────────────────────────────────────
- * Sans image, on rend exactement le bloc « Image à venir » qui occupait cette
- * place avant que les images existent : même cadre, même hauteur, même ton.
- * Un produit sur 2412 est en ligne — ce repli est la vue ordinaire du site, il
- * ne doit pas ressembler à un incident.
- *
- * `broken` couvre l'URL présente dont les octets manquent : l'image sort de la
- * liste, les vignettes se referment dessus, et si toutes tombent on retrouve
- * le repli. Jamais l'icône cassée du navigateur.
- */
 function ProductGallery({ product }) {
-  const [broken, setBroken] = useState(() => new Set());
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  const all = [product.image, ...(product.gallery || [])].filter(Boolean);
-  const images = all.filter((url) => !broken.has(url));
-
-  // Changer de produit sans démonter le composant — les produits liés le font —
-  // laisserait sinon la vignette 3 sélectionnée sur une fiche qui n'en a qu'une.
-  useEffect(() => {
-    setActiveIndex(0);
-    setBroken(new Set());
-  }, [product.id]);
-
-  const active = images[Math.min(activeIndex, images.length - 1)];
-
-  if (images.length === 0) {
-    return (
-      <div className="flex h-[400px] items-center justify-center rounded-lg bg-white shadow-lg">
-        <div className="text-center text-gray-300">
-          <ImageOff className="mx-auto h-14 w-14" />
-          <p className="mt-3 text-xs">Image à venir</p>
-        </div>
-      </div>
-    );
-  }
-
-  const markBroken = (url) =>
-    setBroken((previous) => new Set(previous).add(url));
-
+  const dialog = useRef(null);
+  const [zoom, setZoom] = useState(false);
+  const [broken, setBroken] = useState([]);
+  const [index, setIndex] = useState(0);
+  const images = [...new Set([product.image, ...(product.gallery || [])])]
+    .filter(url => url && !broken.includes(url));
+  const n = images.length;
+  const active = images[index % n];
+  const move = step => setIndex(i => (i + step + n) % n);
+  const auto = useLectureAuto(() => move(1), 4000, n > 1 && !zoom);
+  if (!active) return null;
+  const fail = url => setBroken(old => [...old, url]);
+  const arrows = n > 1 && <>
+    <button type="button" aria-label="Photo précédente" onClick={() => move(-1)}><ChevronLeft /></button>
+    <button type="button" aria-label="Photo suivante" onClick={() => move(1)}><ChevronRight /></button>
+  </>;
   return (
-    <div className="space-y-3">
-      <div className="flex h-[400px] items-center justify-center overflow-hidden rounded-lg bg-white p-4 shadow-lg">
-        <img
-          src={active}
-          alt={product.title}
-          onError={() => markBroken(active)}
-          className="max-h-full max-w-full object-contain"
-        />
-      </div>
-
-      {images.length > 1 && (
-        <div className="flex flex-wrap gap-2">
-          {images.map((url, index) => (
-            <button
-              key={url}
-              type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-label={`Image ${index + 1} sur ${images.length}`}
-              aria-current={url === active}
-              className={`flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg border-2 bg-white p-1 transition-colors ${
-                url === active
-                  ? "border-pink-400"
-                  : "border-gray-200 hover:border-gray-300"
-              }`}
-            >
-              <img
-                src={url}
-                alt=""
-                aria-hidden="true"
-                onError={() => markBroken(url)}
-                className="max-h-full max-w-full object-contain"
-              />
-            </button>
-          ))}
+    <div className="fiche-photos" ref={auto.ref} {...auto.interactions}>
+      <button type="button" className="fiche-cadre" aria-label="Agrandir la photo"
+        onClick={() => { dialog.current.showModal(); setZoom(true); }}>
+        <img key={active} src={active} alt={product.title} onError={() => fail(active)} />
+        <Maximize2 size={20} />
+      </button>
+      {n > 1 && <div className="fiche-controles">
+        <div className="fiche-mini">
+          {images.map((url, i) => <button key={url} type="button" aria-current={url === active}
+            aria-label={`Photo ${i + 1} sur ${n}`} onClick={() => setIndex(i)}>
+            <img src={url} alt="" onError={() => fail(url)} />
+          </button>)}
         </div>
-      )}
+        {auto.bouton("Galerie produit")}
+      </div>}
+      <dialog ref={dialog} className="fiche-zoom" aria-label={product.title} onClose={() => setZoom(false)}
+        onKeyDown={e => {
+          if (e.key === "ArrowLeft") move(-1);
+          if (e.key === "ArrowRight") move(1);
+        }}>
+        <button type="button" aria-label="Fermer" onClick={() => dialog.current.close()}><X /></button>
+        <img src={active} alt={product.title} />
+        {arrows}
+      </dialog>
     </div>
   );
 }
 
-/**
- * Désignation commerciale du produit.
- *
- * Ce bloc précède volontairement la galerie dans la colonne gauche : le nom,
- * le prix et les informations essentielles introduisent ainsi directement le
- * visuel auquel ils se rapportent.
- */
-function ProductDesignation({ product, categories }) {
-  return (
-    <div className="rounded-lg bg-white p-5 shadow-md">
-      <div className="mb-4 border-b border-gray-200 pb-3">
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="text-2xl font-bold text-gray-900">
-            {product.title}
-          </h2>
-          <WishlistButton
-            product={product}
-            iconSize={30}
-            className="flex-shrink-0 rounded-full p-2 hover:bg-gray-100"
-          />
-        </div>
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-baseline gap-3">
-        {/* Prix barré et prix promo, ligne Stock B : voir AxePrice. La
-            période est jugée par le serveur, rien n'est daté ici. */}
-        <AxePrice product={product} size="lg" />
-        <AxeSaleBadge state={product.sale_state} size="md" />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
-        {product.brand && (
-          /* Même pastille que la page WooCommerce, logo compris
-             quand la marque en a un en ligne. */
-          <BrandBadge brand={product.brand} />
-        )}
-
-        {categories.map((category) => (
-          <Link
-            key={category.id}
-            to={`/categorie-produit/${category.slug}`}
-            className="rounded-full border border-gray-200 bg-gray-100 px-3 py-1.5 text-sm text-gray-700 transition-colors hover:border-pink-300 hover:bg-pink-50 hover:text-pink-600"
-          >
-            {category.name}
-          </Link>
-        ))}
-
-        <StockBadge
-          {...stockProps(product.stock)}
-          size="md"
-          showQuantity={true}
-        />
-
-        {product.sku && (
-          <span className="text-sm text-gray-500">
-            Réf. <span className="font-mono">{product.sku}</span>
-          </span>
-        )}
-      </div>
-    </div>
-  );
+// Seuls les courts paragraphes de texte simple passent dans le bandeau.
+// Tout contenu structuré ou enrichi reste intact dans le corps de fiche.
+function descriptionParts(html) {
+  const doc = new DOMParser().parseFromString(html || "", "text/html");
+  const intro = [];
+  for (const node of [...doc.body.childNodes]) {
+    if (node.nodeType === 3 && !node.textContent.trim()) continue;
+    if (node.nodeName !== "P" || node.children.length || intro.length === 2 ||
+        node.textContent.length > (intro.length ? 95 : 300)) break;
+    if (node.textContent.trim()) intro.push(node.textContent.trim());
+    node.remove();
+  }
+  const specs = [...doc.body.children].find(el => /^H[23]$/.test(el.tagName) &&
+    /caractéristiques/i.test(el.textContent) && el.nextElementSibling?.tagName === "TABLE");
+  const second = doc.createElement("div");
+  if (specs?.previousElementSibling) {
+    while (specs.nextSibling) second.append(specs.nextSibling);
+    second.prepend(specs);
+  }
+  return { intro, blocks: [doc.body.innerHTML, second.innerHTML].filter(x => x.trim()) };
 }
 
 const AxeProductPage = () => {
@@ -363,89 +233,54 @@ const AxeProductPage = () => {
 
   const { product, categories = [] } = data;
 
-  // Le fil d'Ariane s'arrête à UNE catégorie : un produit en a un ensemble,
-  // sans principale (décision du modèle cible). Remonter la chaîne des parents
-  // demanderait un appel de plus, pour une information dont l'utilité au
-  // visiteur n'est pas établie.
+  const rayon = categories.find(c => c.slug !== "occasions") || categories[0];
+  const { intro, blocks } = descriptionParts(product.description);
   const breadcrumbItems = [
     { label: "Accueil", path: "/" },
-    ...(categories[0]
-      ? [
-          {
-            label: categories[0].name,
-            path: `/categorie-produit/${categories[0].slug}`,
-          },
-        ]
-      : []),
-    { label: product.title },
+    { label: "Boutique", path: "/shop" },
+    ...(rayon ? [{ label: rayon.name, path: `/categorie-produit/${rayon.slug}` }] : []),
+    { label: product.sku || product.title },
   ];
 
   return (
-    <div>
-      {/* Bandeau — fil d'Ariane uniquement, comme la page WooCommerce */}
-      <div className="h-[64px] lg:h-[76px]" aria-hidden="true" />
-      <section className="sticky top-[80px] z-[990] overflow-hidden py-3 lg:top-[94px]">
-        <Background variant="ocean-night" opacity={1} animated={true} />
-        <div className="container-divi relative z-20">
-          <div className="flex justify-end">
-            <Breadcrumb items={breadcrumbItems} />
+    <div className="bg-gray-50">
+      <section className="fiche-hero relative overflow-hidden text-white">
+        <Background variant="ocean-night" opacity={1} animated />
+        <div className="container-divi relative z-10">
+          <Breadcrumb items={breadcrumbItems} />
+          <div className="fiche-grille">
+            <ProductGallery key={product.id} product={product} />
+            <div className="fiche-titre">
+              <div className="flex flex-wrap items-center gap-3">
+                {product.brand && <BrandBadge brand={product.brand} />}
+                <AxeConditionBadge state={product.commercial_state} size="md" />
+                <AxeSaleBadge state={product.sale_state} size="md" />
+                <AxeFeaturedBadge featured={product.featured} size="md" />
+              </div>
+              <h1>{product.title}</h1>
+            </div>
+            <div className="fiche-infos">
+              {intro.map((p, i) => <p key={i}>{p}</p>)}
+              <div className="fiche-prix flex flex-wrap items-center gap-4">
+                <AxePrice product={product} size="lg" priceClassName="text-white" />
+                <StockBadge {...stockProps(product)} size="md" showQuantity />
+                <WishlistButton product={product} iconSize={23} className="rounded-full bg-white p-3" />
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
+                {product.sku && <span>Réf. {product.sku}</span>}
+                {categories.map(c => <Link key={c.id} to={`/categorie-produit/${c.slug}`} className="hover:text-cyan-200 underline underline-offset-4">{c.name.replace(/^\*\s*/, "")}</Link>)}
+              </div>
+            </div>
           </div>
         </div>
       </section>
-
-      <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-6">
-        <div className="container-divi">
-          <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-12">
-            {/* Avec une description, toute la colonne reste sticky avec la
-                désignation comme point haut. Sans description, on retrouve
-                le gabarit historique : galerie à gauche, désignation à
-                droite. */}
-            <div className="space-y-6 lg:sticky lg:top-[154px]">
-              {product.description && (
-                <ProductDesignation
-                  product={product}
-                  categories={categories}
-                />
-              )}
-
-              <ProductGallery product={product} />
-            </div>
-
-            <div className="space-y-6">
-              {!product.description && (
-                <ProductDesignation
-                  product={product}
-                  categories={categories}
-                />
-              )}
-
-              {product.description && (
-                <div className="rounded-lg bg-white p-6 shadow-md">
-                  <h2 className="mb-3 text-lg font-semibold text-gray-900">
-                    Description
-                  </h2>
-                  <div
-                    className="axe-rte max-w-none text-gray-700"
-                    // Voir l'avertissement en tête de fichier.
-                    dangerouslySetInnerHTML={{ __html: product.description }}
-                  />
-                </div>
-              )}
-
-              {/* Liens et vidéos — sous la description, et RIEN quand il n'y
-                  en a pas : la quasi-totalité des fiches n'en porte aucun. */}
-              <AxeProductLinks links={product.links} />
-            </div>
-          </div>
-
-          {/* La catégorie retenue est la MÊME que celle du fil d'Ariane —
-              `categories[0]`. Deux « premières catégories » différentes sur la
-              même page seraient un mensonge discret. */}
-          <AxeRelatedProducts
-            categorySlug={categories[0]?.slug}
-            currentProductId={product.id}
-          />
-        </div>
+      <section className="container-divi py-8">
+        {blocks.length > 0 && <div className="grid gap-6 lg:grid-flow-col lg:auto-cols-fr">
+          {blocks.map((html, i) => <div key={i} className="fiche-details axe-rte min-w-0 overflow-x-auto rounded-2xl bg-white p-5 text-gray-700 shadow-sm md:p-8"
+            dangerouslySetInnerHTML={{ __html: html }} />)}
+        </div>}
+        <AxeProductLinks links={product.links} />
+        <AxeRelatedProducts categorySlug={rayon?.slug} currentProductId={product.id} />
       </section>
     </div>
   );

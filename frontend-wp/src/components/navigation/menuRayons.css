@@ -1,0 +1,9 @@
+.nav-dropdown-container > div:nth-child(3) .z-dropdown, .nav-dropdown-container > div:nth-child(4) .z-dropdown { left: 50%; transform: translateX(-45%); }
+.nav-dropdown-container > div:nth-last-child(-n+4) .z-dropdown { left: auto; right: 0; }
+.nav-dropdown-container .z-dropdown { max-height: calc(100dvh - 140px); overflow-y: auto; }
+@media (min-width:1024px) and (max-width:1399px) {
+  .nav-dropdown-container .nav-link { padding-inline: clamp(3px,.49vw,7px); font-size:clamp(11px,1.1vw,14px); letter-spacing:0; }
+}
+@media (min-width:1536px) and (max-width:1700px) {
+  .nav-dropdown-container .nav-link { padding-inline: 8px; }
+}

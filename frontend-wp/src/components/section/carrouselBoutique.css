@@ -1,0 +1,124 @@
+.axe-show {
+  position: relative;
+  max-width: 1150px;
+  margin: 0 auto;
+  color: white;
+  touch-action: pan-y pinch-zoom;
+}
+.axe-show-slide {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 55% 45%;
+  min-height: 360px;
+  padding: 0 4%;
+}
+.axe-show-copy { position: relative; z-index: 1; }
+.axe-show-labels, .axe-show-new, .axe-show-actions, .axe-show-actions a, .axe-show-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.axe-show-new {
+  color: #ffbce3;
+  font-size: 13px;
+  font-weight: 700;
+}
+.axe-show-brand {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  margin: 22px 0 8px;
+  color: #81ecfa;
+}
+.axe-show .title-root { justify-content: flex-start; }
+.axe-show h2 {
+  font-size: clamp(32px, 3.5vw, 52px);
+  letter-spacing: -.035em;
+  line-height: 1.08;
+  background-image: linear-gradient(110deg, #fff 20%, #8deafa 90%);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  padding: 0 0 6px;
+}
+.axe-show-actions { margin-top: 24px; gap: 24px; }
+.axe-show-actions a {
+  background: #db166e;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 99px;
+  padding: 13px 22px;
+  box-shadow: 0 6px 25px #ec489939;
+}
+.axe-show-actions a:hover { background: #bc105c; }
+.axe-show-actions .text-red-600 { color: #fda4af; }
+.axe-show-actions .text-violet-700 { color: #d8b4fe; }
+.axe-show-disc {
+  position: relative;
+  justify-self: center;
+  width: min(32vw, 372px);
+  aspect-ratio: 1;
+  margin-block: 12px;
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 0 0 5px #10172c, -26px 8px 76px #ff169c48, 30px -8px 76px #09dbfa48;
+}
+.axe-show-disc::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 25px;
+  padding: 2px;
+  background: linear-gradient(120deg, #f472b6, #a78bfa 45%, #67e8f9);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.axe-show-photo { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+.axe-show-photo img { object-fit: contain; }
+.axe-show-photo .animate-pulse { display: none; }
+.axe-show-controls { justify-content: center; gap: 3px; margin-top: 12px; position: relative; }
+.axe-show-controls button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff42;
+  background: #0f172a70;
+}
+.axe-show-controls button:hover { background: #ffffff24; }
+.axe-show-controls svg { width: 17px; }
+.axe-show-controls button.axe-show-dot { width: 24px; border: 0; background: transparent; }
+.axe-show-dot::after { content: ""; height: 7px; width: 7px; background: #ffffff80; border-radius: 8px; }
+.axe-show-dot[aria-current]::after { width: 23px; background: linear-gradient(90deg, #f472b6, #67e8f9); }
+.axe-show :focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .axe-show-photo { animation: entree-produit .38s ease-out; }
+  @keyframes entree-produit { from { opacity: 0; transform: scale(.97); } }
+}
+@media (max-width: 767px) {
+  .axe-show-slide { grid-template-columns: 100%; padding: 0; text-align: center; gap: 23px; }
+  .axe-show-disc { grid-row: 1; width: min(66vw, 290px); margin-block: 8px 0; }
+  .axe-show-labels, .axe-show .title-root, .axe-show-actions { justify-content: center; }
+  .axe-show-brand { font-size: 12px; margin: 8px 0 4px; }
+  .axe-show h2 { font-size: clamp(23px, 6.7vw, 32px); }
+  .axe-show-actions { margin-top: 8px; gap: 14px; }
+  .axe-show-actions .text-3xl { font-size: 23px; }
+  .axe-show-actions a { padding: 11px 15px; font-size: 14px; }
+  .axe-show-controls { margin-top: 16px; }
+}
+.axe-show-extrait {
+  max-width: 52ch;
+  margin-top: 10px;
+  color: #e2e8f0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.axe-show-copy:has(.axe-show-extrait) h2 { font-size: clamp(30px, 3vw, 44px); }
+@media (max-width: 767px) {
+  .axe-show-extrait { font-size: 14px; margin: 6px auto 12px; }
+  .axe-show-copy:has(.axe-show-extrait) h2 { font-size: 23px; }
+}
