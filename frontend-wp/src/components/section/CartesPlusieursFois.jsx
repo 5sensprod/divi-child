@@ -77,7 +77,6 @@ export default function CartesPlusieursFois({ className = "" }) {
             <Carte key={carte.id} carte={carte} />
           ))}
         </ul>
-        <p className="mt-4 text-xs text-slate-400">{paiementFractionne.mentionLegale}</p>
       </div>
     </section>
   );

@@ -40,7 +40,6 @@ export default function AxePlusieursFois({ product }) {
             </li>
           ))}
         </ul>
-        <p className="mt-1 text-[11px] text-slate-400">{paiementFractionne.mentionLegale}</p>
       </div>
     </div>
   );

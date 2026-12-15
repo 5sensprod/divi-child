@@ -176,7 +176,6 @@ export default function CarrouselBoutique() {
             <AxePrice product={produit} size="lg" priceClassName="text-white" />
             <Link to={`/produit/${produit.slug}`} onMouseEnter={() => setSurvol(true)} onMouseLeave={() => setSurvol(false)}>Découvrir le produit <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
-          {enPlusieursFois && <p className="axe-show-mention">{paiementFractionne.mentionLegale}</p>}
         </div>
         <div className="axe-show-disc" aria-hidden="true">
           <div key={produit.id} className="axe-show-photo"

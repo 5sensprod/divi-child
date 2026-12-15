@@ -5,12 +5,13 @@
 // Des instruments phares, assez chers pour que l'étalement ait un sens. Un
 // article n'est montré que s'il est en ligne, avec photo et en stock.
 //
-// ⚠️ AUCUNE MENSUALITÉ N'EST AFFICHÉE, et c'est voulu : le magasin n'a pas
-// encore donné ses conditions (organisme, montant minimum et maximum, 3× ou
-// 4× selon le montant). Et depuis le 20/11/2026, le paiement fractionné par
-// un organisme relève du crédit à la consommation (service-public.gouv.fr,
-// A18451) : sa publicité doit porter `mentionLegale`. Quand les conditions
-// seront connues, on pourra calculer la mensualité depuis le prix réel.
+// Les mensualités sont calculées depuis le prix réel (utils/echeancier.js),
+// sur les seuils PROVISOIRES du propriétaire (`seuils`, plus bas).
+// ⚠️ Depuis le 20/11/2026, le paiement fractionné financé par un ORGANISME
+// relève du crédit à la consommation (service-public.gouv.fr, A18451) : sa
+// publicité doit alors porter « Attention ! Un crédit coûte de l'argent et doit
+// être remboursé. ». Mention RETIRÉE du site le 16/12/2026, décision du
+// propriétaire : à remettre si un organisme finance le paiement.
 //
 // POUR METTRE LA LISTE À JOUR : copier ici la partie de l'adresse après
 // /produit/.
@@ -23,8 +24,6 @@ export const paiementFractionne = {
     "ora-cr20rt",
   ],
   texte: "Réglez-le en 3 ou 4 fois sans frais, en magasin. Conditions et modalités au comptoir.",
-  // Mot pour mot, service-public.gouv.fr A18451 (relu le 16/12/2026).
-  mentionLegale: "Attention ! Un crédit coûte de l’argent et doit être remboursé.",
   // Cartes « Votre guitare dès … € par mois » (accueil et boutique). Pour
   // chaque carte, le PLUS BAS prix parmi `candidats` (en ligne, photo, en
   // stock) donne la mensualité : prix ÷ 4, sans frais, au centime près. Le
