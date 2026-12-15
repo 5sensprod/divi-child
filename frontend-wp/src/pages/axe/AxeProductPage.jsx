@@ -22,6 +22,7 @@ import AxeProductLinks from "../../components/Product/AxeProductLinks";
 import { libelleRupture } from "../../utils/axeAvailability";
 import { useTitrePage } from "../../hooks/useTitrePage";
 import AvantagesMagasin from "../../components/section/AvantagesMagasin";
+import AxePlusieursFois from "../../components/Product/AxePlusieursFois";
 
 /**
  * Notre export ne porte pas `stock_status` — seulement un entier.
@@ -269,6 +270,7 @@ const AxeProductPage = () => {
                 <StockBadge {...stockProps(product)} size="md" showQuantity />
                 <WishlistButton product={product} iconSize={23} className="rounded-full bg-white p-3" />
               </div>
+              <AxePlusieursFois product={product} />
               <div className="flex flex-wrap items-center gap-3 text-sm text-slate-300">
                 {product.sku && <span>Réf. {product.sku}</span>}
                 {categories.map(c => <Link key={c.id} to={`/categorie-produit/${c.slug}`} className="hover:text-cyan-200 underline underline-offset-4">{c.name.replace(/^\*\s*/, "")}</Link>)}

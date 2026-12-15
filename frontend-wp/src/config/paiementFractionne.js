@@ -31,6 +31,10 @@ export const paiementFractionne = {
   // chiffre suit donc le catalogue — jamais un montant rond posé à la main.
   // Ajouter un article moins cher à `candidats` fait baisser le « dès ».
   fois: 4,
+  // Fiche produit (règle PROVISOIRE du propriétaire, 16/12/2026, « on
+  // affinera plus tard ») : 3× sans frais à partir de `trois` €, et dès
+  // `quatre` € (149 €, pas 150) le CHOIX entre 3× et 4×. Rien en dessous.
+  seuils: { trois: 100, quatre: 149 },
   cartes: [
     {
       id: "guitare",

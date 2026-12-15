@@ -14,16 +14,7 @@ import { ArrowRight, CreditCard } from "lucide-react";
 
 import { paiementFractionne } from "../../config/paiementFractionne";
 import { prixActuel, tientFractionne, useListe } from "../../hooks/usePassCulture";
-
-const euros = (centimes) =>
-  (centimes / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
-
-/** Échéancier au centime : les échéances égales, l'arrondi sur la première. */
-function echeancier(prix, fois) {
-  const total = Math.round(prix * 100);
-  const echeance = Math.floor(total / fois);
-  return { total, echeance, premiere: total - echeance * (fois - 1) };
-}
+import { echeancier, euros, texteEcheances } from "../../utils/echeancier";
 
 function Carte({ carte }) {
   const produits = useListe(`fois-${carte.id}`, carte.candidats, tientFractionne);
@@ -34,7 +25,8 @@ function Carte({ carte }) {
   if (!exemple) return null;
 
   const { fois } = paiementFractionne;
-  const { total, echeance, premiere } = echeancier(prixActuel(exemple), fois);
+  const plan = echeancier(prixActuel(exemple), fois);
+  const { total, echeance } = plan;
 
   return (
     <li>
@@ -61,9 +53,7 @@ function Carte({ carte }) {
           </span>
           <span className="mt-2 block text-xs leading-snug text-slate-300">
             Exemple : {exemple.title} à {euros(total)}, payé en {fois} fois
-            {premiere === echeance
-              ? ` : ${fois} × ${euros(echeance)}.`
-              : ` : ${euros(premiere)} puis ${fois - 1} × ${euros(echeance)}.`}
+            {` : ${texteEcheances(plan)}.`}
           </span>
           <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-cyan-200 group-hover:text-white">
             Voir l’instrument <ArrowRight size={15} aria-hidden="true" />
