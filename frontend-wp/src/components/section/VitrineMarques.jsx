@@ -43,9 +43,14 @@ export default function VitrineMarques() {
   const index = Math.max(0, groupes.findIndex(g => g.marque.id === id));
   const courant = groupes[index];
   const n = groupes.length;
+  // Les deux listes lues : avant, c'est le squelette qui est monté, et la
+  // section (donc `section.current`) n'existe pas encore. Observer sans
+  // attendre plantait dès que les coups de cœur arrivaient avant les
+  // nouveautés (16 décembre 2026).
+  const pret = favoris !== null && derniers !== null;
 
   useEffect(() => {
-    if (!n) return;
+    if (!n || !pret || !section.current) return;
     const obs = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     obs.observe(section.current);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,7 +60,7 @@ export default function VitrineMarques() {
       obs.disconnect();
       media.removeEventListener("change", changement);
     };
-  }, [n]);
+  }, [n, pret]);
 
   useEffect(() => {
     if (n < 2 || !visible || pause || survol || reduit) return;
@@ -73,7 +78,7 @@ export default function VitrineMarques() {
     });
   }, [index, n, reduit]);
 
-  if (favoris === null || derniers === null) return <VitrineMarquesSkeleton />;
+  if (!pret) return <VitrineMarquesSkeleton />;
   if (!courant) return null;
   const choisir = i => {
     setId(groupes[(i + n) % n].marque.id);
