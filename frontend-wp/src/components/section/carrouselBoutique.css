@@ -137,3 +137,19 @@
   font-weight: 700;
   box-shadow: 0 0 14px #ff3fd133;
 }
+
+/* 3 ou 4× sans frais : même pastille, en cyan. */
+.axe-show-fois {
+  border-color: #22d3ee;
+  background: #22d3ee1f;
+  color: #cffafe;
+  box-shadow: 0 0 14px #31d1ff33;
+}
+/* Mention obligatoire de la publicité pour un crédit (A18451) : lisible, discrète. */
+.axe-show-mention {
+  margin-top: 12px;
+  max-width: 34rem;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #cbd5e1;
+}

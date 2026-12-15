@@ -15,6 +15,7 @@
 import { useEffect, useState } from "react";
 
 import { passCulture } from "../config/passCulture";
+import { paiementFractionne } from "../config/paiementFractionne";
 import { fetchProductBySlug } from "../services/axeCatalog";
 
 // Le prix que paierait le client aujourd'hui : la promo en cours, jugée par le
@@ -32,30 +33,44 @@ export const estPassCulture = (p) =>
       prixActuel(p) <= passCulture.plafond,
   );
 
-let cache = null; // une lecture par visite
+const caches = new Map(); // une lecture par liste et par visite
 
-function charger() {
-  cache ??= Promise.all(
-    passCulture.produits.map((slug) =>
-      fetchProductBySlug(slug).then((d) => d.product).catch(() => null),
-    ),
-  ).then((liste) => liste.filter(estPassCulture));
-  return cache;
+function charger(cle, slugs, tient) {
+  if (!caches.has(cle)) {
+    caches.set(
+      cle,
+      Promise.all(
+        slugs.map((slug) =>
+          fetchProductBySlug(slug).then((d) => d.product).catch(() => null),
+        ),
+      ).then((liste) => liste.filter(tient)),
+    );
+  }
+  return caches.get(cle);
 }
 
-/** Les articles de la liste qui tiennent aujourd'hui ; `null` pendant la lecture. */
-export function usePassCulture() {
+function useListe(cle, slugs, tient) {
   const [produits, setProduits] = useState(null);
 
   useEffect(() => {
     let actif = true;
-    charger().then((liste) => {
+    charger(cle, slugs, tient).then((liste) => {
       if (actif) setProduits(liste);
     });
     return () => {
       actif = false;
     };
-  }, []);
+  }, [cle, slugs, tient]);
 
   return produits;
 }
+
+/** Les articles pass Culture qui tiennent aujourd'hui ; `null` pendant la lecture. */
+export const usePassCulture = () => useListe("pass", passCulture.produits, estPassCulture);
+
+// 3 ou 4× sans frais : en ligne, photo, en stock — aucun plafond de prix.
+const tientFractionne = (p) => Boolean(p?.slug && p.image && p.stock > 0 && prixActuel(p) > 0);
+
+/** Les instruments de config/paiementFractionne.js qui tiennent ; `null` pendant la lecture. */
+export const usePaiementFractionne = () =>
+  useListe("fractionne", paiementFractionne.produits, tientFractionne);

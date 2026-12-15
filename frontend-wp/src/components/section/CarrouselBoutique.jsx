@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Sparkles, Ticket } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Sparkles, Ticket, CreditCard } from "lucide-react";
 import { useVitrine } from "../../hooks/useVitrine";
-import { usePassCulture } from "../../hooks/usePassCulture";
+import { usePaiementFractionne, usePassCulture } from "../../hooks/usePassCulture";
+import { paiementFractionne } from "../../config/paiementFractionne";
 import { produitsException } from "../../config/produitsException";
 import { fetchProductBySlug } from "../../services/axeCatalog";
 import { CarrouselBoutiqueSkeleton } from "../UI/LoadingSkeleton";
@@ -67,6 +68,7 @@ export default function CarrouselBoutique() {
   const favoris = useVitrine("coupsDeCoeur");
   const occasions = useVitrine("occasion");
   const pass = usePassCulture();
+  const fractionne = usePaiementFractionne();
   const [alea] = useState(Math.random);
   const [erreurs, setErreurs] = useState([]);
   const [horsVitrines, setHorsVitrines] = useState([]);
@@ -102,8 +104,21 @@ export default function CarrouselBoutique() {
       slide.description = TEXTE_PASS;
       base.splice(Math.min(1, base.length), 0, slide);
     }
+    // 3 ou 4× sans frais : un instrument phare, en QUATRIÈME position, sans
+    // mensualité (voir config/paiementFractionne.js).
+    const phare = fractionne?.filter(p => !erreurs.includes(p.image))
+      .filter(p => !base.some(s => s.passCulture && s.produit.id === p.id));
+    const instrument = phare?.length ? phare[Math.floor(alea * phare.length)] : null;
+    if (instrument) {
+      const deja = base.findIndex(s => s.produit.id === instrument.id);
+      const slide = deja >= 0 ? base.splice(deja, 1)[0] : { produit: instrument };
+      slide.fractionne = true;
+      slide.nouveaute = false;
+      slide.description = paiementFractionne.texte;
+      base.splice(Math.min(3, base.length), 0, slide);
+    }
     return base;
-  }, [listes, horsVitrines, erreurs, pass, alea]);
+  }, [listes, horsVitrines, erreurs, pass, fractionne, alea]);
   const [actif, setActif] = useState(null);
   const [pause, setPause] = useState(false);
   const [survol, setSurvol] = useState(false);
@@ -127,7 +142,7 @@ export default function CarrouselBoutique() {
 
   if (listes.includes(null)) return <CarrouselBoutiqueSkeleton />;
   if (!n) return null;
-  const { produit, nouveaute, description, passCulture } = slides[index];
+  const { produit, nouveaute, description, passCulture, fractionne: enPlusieursFois } = slides[index];
   const choisir = (i) => {
     setActif(slides[(i + n) % n].produit.id);
   };
@@ -148,6 +163,7 @@ export default function CarrouselBoutique() {
         <div className="axe-show-copy">
           <div className="axe-show-labels">
             {passCulture && <span className="axe-show-pass"><Ticket size={15} aria-hidden="true" /> Pass Culture</span>}
+            {enPlusieursFois && <span className="axe-show-pass axe-show-fois"><CreditCard size={15} aria-hidden="true" /> 3 ou 4× sans frais</span>}
             {nouveaute && <span className="axe-show-new"><Sparkles size={15} aria-hidden="true" /> Nouveauté</span>}
             <AxeFeaturedBadge featured={produit.featured} />
             <AxeConditionBadge state={produit.commercial_state} />
@@ -160,6 +176,7 @@ export default function CarrouselBoutique() {
             <AxePrice product={produit} size="lg" priceClassName="text-white" />
             <Link to={`/produit/${produit.slug}`} onMouseEnter={() => setSurvol(true)} onMouseLeave={() => setSurvol(false)}>Découvrir le produit <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
+          {enPlusieursFois && <p className="axe-show-mention">{paiementFractionne.mentionLegale}</p>}
         </div>
         <div className="axe-show-disc" aria-hidden="true">
           <div key={produit.id} className="axe-show-photo"
