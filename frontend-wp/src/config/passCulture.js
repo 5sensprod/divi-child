@@ -1,6 +1,6 @@
 // src/config/passCulture.js
 // ═══════════════════════════════════════════════════════════════════════════
-// LES ARTICLES « PASS CULTURE » — diapositive du carrousel et mention de la fiche
+// LES ARTICLES « PASS CULTURE » — diapositive du carrousel de la boutique
 // ═══════════════════════════════════════════════════════════════════════════
 // Montants vérifiés le 16 décembre 2026 sur les sources officielles :
 //   https://www.service-public.gouv.fr/particuliers/actualites/A18775

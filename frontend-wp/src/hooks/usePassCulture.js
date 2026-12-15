@@ -1,6 +1,6 @@
 // src/hooks/usePassCulture.js
 // ═══════════════════════════════════════════════════════════════════════════
-// LES ARTICLES « PASS CULTURE » — une seule règle, carrousel et fiche produit
+// LES ARTICLES « PASS CULTURE » — la règle de la diapositive du carrousel
 // ═══════════════════════════════════════════════════════════════════════════
 // La liste vient de `config/passCulture.js` (slugs), les prix et le stock de
 // `catalog.php?action=product` — jamais recopiés. Le site ne décide qu'une
@@ -9,7 +9,8 @@
 //
 // Un article n'est « pass Culture » que s'il est DANS LA LISTE : le jeune
 // réserve sur l'application, et seul ce que le magasin y propose s'y trouve.
-// Un article à 99 € absent de la liste ne porte donc aucune mention.
+// La fiche produit ne porte AUCUNE mention (décision du 16/12/2026) : le
+// bandeau général `AvantagesMagasin` en bas des fiches parle du pass.
 
 import { useEffect, useState } from "react";
 
