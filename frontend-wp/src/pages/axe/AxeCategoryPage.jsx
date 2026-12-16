@@ -23,7 +23,7 @@
 // et la barre l'annonce elle-même. Voir `AxeProductFilter.jsx`, dont l'en-tête
 // explique pourquoi ce choix a été préféré au silence.
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -172,7 +172,23 @@ const AxeCategoryPage = () => {
     setSearchParams(parametres(next, recherche));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
-  const chercher = (q) => setSearchParams(parametres(1, q), { replace: true });
+  // Chercher ne quitte pas la page : le défilement n'est pas remis en haut
+  // (`garderDefilement`, lu par le ScrollManager d'App.jsx) et, la réponse
+  // arrivée, le haut du filtre se cale juste sous le header.
+  const filtre = useRef(null);
+  const ancrer = useRef(false);
+  const chercher = (q) => {
+    ancrer.current = true;
+    setSearchParams(parametres(1, q), { replace: true, state: { garderDefilement: true } });
+  };
+  useEffect(() => {
+    if (loading || !ancrer.current || !filtre.current) return;
+    ancrer.current = false;
+    const nav = document.querySelector("header nav.z-navigation");
+    const basHeader = nav ? nav.getBoundingClientRect().bottom : 0;
+    const haut = filtre.current.getBoundingClientRect().top + window.scrollY - basHeader - 12;
+    window.scrollTo({ top: Math.max(0, haut), behavior: "smooth" });
+  }, [loading, recherche]);
   const rayonCharge = Boolean(data) && state.requestedSlug === slug;
   const totalRayon = data?.total_rayon ?? total;
 
@@ -184,7 +200,9 @@ const AxeCategoryPage = () => {
         <div className="h-52 bg-slate-900" aria-hidden="true" />
       )}
 
-      <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-6">
+      {/* min-h-screen : même avec peu de résultats, la page reste assez
+          haute pour que le filtre se cale sous le header. */}
+      <section ref={filtre} className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-6">
         <div className="container-divi">
           {/* La description du rayon n'est plus affichée (16 décembre 2026,
               décision du propriétaire) : elle reste servie aux moteurs par

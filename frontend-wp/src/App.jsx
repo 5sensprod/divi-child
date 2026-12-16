@@ -45,6 +45,9 @@ const scrollInstantly = ({ top, left = 0 }) => {
 const ScrollManager = () => {
   const location = useLocation();
   const { pathname, search, hash, key } = location;
+  // Une navigation qui ne change que l'état d'une page (la recherche d'un
+  // rayon) le dit par `state.garderDefilement` : la page gère son défilement.
+  const garderDefilement = Boolean(location.state?.garderDefilement);
   const navigationType = useNavigationType();
   const currentKey = useRef(key);
   currentKey.current = key;
@@ -76,7 +79,9 @@ const ScrollManager = () => {
     let frame;
     let retryTimer;
 
-    if (navigationType === "POP") {
+    if (garderDefilement && navigationType !== "POP") {
+      // Rien : la page reste où elle est.
+    } else if (navigationType === "POP") {
       const savedPosition = scrollPositions.get(key);
 
       if (savedPosition) {
@@ -135,7 +140,7 @@ const ScrollManager = () => {
       if (frame) window.cancelAnimationFrame(frame);
       if (retryTimer) window.clearTimeout(retryTimer);
     };
-  }, [pathname, search, hash, key, navigationType]);
+  }, [pathname, search, hash, key, navigationType, garderDefilement]);
 
   return null;
 };
