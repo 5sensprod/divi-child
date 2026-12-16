@@ -35,7 +35,7 @@ const CarteProduit = ({ produit, onClick, compacte = false, className = "" }) =>
     {/* Hauteur FIXE, pas carrée : un panneau de header ne doit pas couvrir
         l'écran — en carré, à 1200 px, une rangée de quatre en prenait 450. */}
     <div className="relative flex h-28 items-center justify-center bg-white xl:h-32">
-      <AxeProductImage src={produit.image} alt={produit.title} />
+      <AxeProductImage src={produit.image} thumbs={produit.thumbs} taille={128} alt={produit.title} />
       <div className="absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
         <AxeConditionBadge state={produit.commercial_state} />
         <AxeSaleBadge state={produit.sale_state} />

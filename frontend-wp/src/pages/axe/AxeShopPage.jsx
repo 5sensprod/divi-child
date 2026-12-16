@@ -306,7 +306,7 @@ const UniverseCard = ({ universe, products, productsLoading, note = null }) => {
               aria-label={product.title}
               className="relative overflow-hidden rounded-xl border border-white/80 bg-white p-2 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
             >
-              <AxeProductImage src={product.image} alt={product.title} />
+              <AxeProductImage src={product.image} thumbs={product.thumbs} alt={product.title} />
             </Link>
           ))}
         </div>
@@ -408,7 +408,7 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
           {productLoading ? (
             <span className="h-full w-full animate-pulse rounded-lg bg-gray-200" />
           ) : product?.image ? (
-            <AxeProductImage src={product.image} alt={product.title} />
+            <AxeProductImage src={product.image} thumbs={product.thumbs} alt={product.title} />
           ) : (
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-lg font-bold text-gray-300 shadow-sm">
               {cleanName(department.root.name).charAt(0)}

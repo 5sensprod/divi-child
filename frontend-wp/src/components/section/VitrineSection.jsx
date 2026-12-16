@@ -36,7 +36,7 @@ export const CarteVitrine = ({ produit, carre = false }) => (
     className={`group flex ${LARGEUR_CARTE} shrink-0 snap-start flex-col overflow-hidden ${carre ? "rounded-none" : "rounded-xl"} border border-gray-200 bg-white transition-shadow hover:shadow-lg`}
   >
     <div className="relative flex h-40 items-center justify-center bg-white sm:h-48">
-      <AxeProductImage src={produit.image} alt={produit.title} />
+      <AxeProductImage src={produit.image} thumbs={produit.thumbs} taille={192} alt={produit.title} />
       <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
         <AxeConditionBadge state={produit.commercial_state} />
         <AxeSaleBadge state={produit.sale_state} />

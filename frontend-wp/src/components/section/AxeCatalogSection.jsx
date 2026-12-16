@@ -135,7 +135,7 @@ const AxeCatalogSection = ({
               className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow hover:shadow-lg"
             >
               <div className="flex aspect-square items-center justify-center bg-gray-50">
-                <AxeProductImage src={product.image} alt={product.title} />
+                <AxeProductImage src={product.image} thumbs={product.thumbs} alt={product.title} />
               </div>
 
               <div className="flex flex-1 flex-col gap-1 p-4">

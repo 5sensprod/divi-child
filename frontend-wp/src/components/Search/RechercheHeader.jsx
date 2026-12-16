@@ -294,7 +294,7 @@ export default function RechercheHeader({ ouvert, onFermer }) {
                         onClick={() => retenirRecherche(q)}
                       >
                         <span className="recherche-header-vignette">
-                          <AxeProductImage src={produit.image} alt="" />
+                          <AxeProductImage src={produit.image} thumbs={produit.thumbs} taille={64} alt="" />
                         </span>
                         <span className="recherche-header-texte">
                           {produit.brand?.name && <small>{produit.brand.name}</small>}

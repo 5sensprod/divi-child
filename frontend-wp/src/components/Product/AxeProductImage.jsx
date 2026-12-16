@@ -26,7 +26,41 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ImageOff } from "lucide-react";
 
-const AxeProductImage = ({ src, alt = "", iconClassName = "h-8 w-8" }) => {
+// ─── LES VIGNETTES (16 décembre 2026) ─────────────────────────────────────
+// `catalog.php` rend aussi `thumbs` : `null`, ou `{ "320": url, "640": url }`,
+// des WebP dont la clé est le PLUS GRAND CÔTÉ en pixels. Le cadre étant carré
+// ou presque et l'image en `object-contain`, c'est ce côté qui remplit le
+// cadre : `taille` est donc le côté du cadre, en pixels CSS, et le navigateur
+// prend 320 sur un écran ordinaire, 640 sur un écran à double densité.
+// Mesuré sur 50 photos du catalogue : 8,6 Ko en moyenne pour la 320, 25 Ko
+// pour la 640, contre 600 Ko pour l'original.
+//
+// `thumbs` absent ou null — image pas encore rattrapée côté serveur — : on
+// montre l'original, comme avant. Les URL se consomment telles quelles.
+
+// Ordre croissant, pour un `srcset` lisible ; une taille inconnue est ignorée.
+const srcsetDe = (thumbs) => {
+  if (!thumbs || typeof thumbs !== "object") return null;
+  const entrees = Object.entries(thumbs)
+    .map(([cote, url]) => [Number(cote), url])
+    .filter(([cote, url]) => Number.isInteger(cote) && cote > 0 && typeof url === "string" && url)
+    .sort((a, b) => a[0] - b[0]);
+  if (entrees.length === 0) return null;
+  return {
+    srcSet: entrees.map(([cote, url]) => `${url} ${cote}w`).join(", "),
+    // Le repli d'un navigateur sans `srcset` : la plus grande.
+    src: entrees[entrees.length - 1][1],
+  };
+};
+
+const AxeProductImage = ({
+  src,
+  thumbs = null,
+  taille = 300,
+  alt = "",
+  iconClassName = "h-8 w-8",
+}) => {
+  const vignettes = srcsetDe(thumbs);
   const [broken, setBroken] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const imageRef = useRef(null);
@@ -44,7 +78,7 @@ const AxeProductImage = ({ src, alt = "", iconClassName = "h-8 w-8" }) => {
     if (imageRef.current?.complete && imageRef.current.naturalWidth > 0) {
       setLoaded(true);
     }
-  }, [src]);
+  }, [src, vignettes?.srcSet]);
 
   if (!src || broken) {
     return <ImageOff className={`${iconClassName} text-gray-300`} />;
@@ -61,7 +95,9 @@ const AxeProductImage = ({ src, alt = "", iconClassName = "h-8 w-8" }) => {
 
       <img
         ref={imageRef}
-        src={src}
+        src={vignettes ? vignettes.src : src}
+        srcSet={vignettes ? vignettes.srcSet : undefined}
+        sizes={vignettes ? `${taille}px` : undefined}
         alt={alt}
         // Mesuré le 16 décembre 2026 (Lighthouse) : `/shop` téléchargeait
         // 91 photos, 26 Mo, dont des originaux de 3,7 Mo, toutes au chargement

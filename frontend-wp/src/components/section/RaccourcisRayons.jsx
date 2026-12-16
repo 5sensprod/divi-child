@@ -2,6 +2,7 @@ import { usePhotoRayon } from "../../hooks/usePhotoRayon";
 import { Link } from "react-router-dom";
 import { Cable, Drum, Music2 } from "lucide-react";
 import "./raccourcisRayons.css";
+import { vignette } from "../../utils/vignette";
 
 export function Vignette({ rayon, titre, image, produit, Icone = Music2 }) {
   const { source, echec, chargement } = usePhotoRayon(rayon.slug, image, produit);
@@ -39,15 +40,15 @@ export default function RaccourcisRayons({ univers, categories, produits = {} })
     rayon: u.root,
     titre: u.title,
     Icone: u.icon,
-    image: u.root.image || u.children.find(c => c.parent === u.root.id && c.slug === u.coverSlug)?.image,
-    produit: produits[u.key]?.find(p => p.image)?.image,
+    image: vignette(u.root) || vignette(u.children.find(c => c.parent === u.root.id && c.slug === u.coverSlug)),
+    produit: vignette(produits[u.key]?.find(p => p.image)),
   }));
   // Rayons sans univers de la grille, ajoutés à la suite. Les deux derniers
   // de la liste (avec les vents) sont hors de la vue : on défile à droite.
   RAYONS_EN_PLUS.forEach(({ slug, titre, Icone }) => {
     const rayon = categories.find(c => !c.parent && c.slug === slug);
     if (rayon && !rayons.some(r => r.rayon.id === rayon.id)) {
-      rayons.push({ rayon, titre: titre || rayon.name, image: rayon.image, Icone });
+      rayons.push({ rayon, titre: titre || rayon.name, image: vignette(rayon), Icone });
     }
   });
   // Les instruments à vent ferment toujours la rangée.

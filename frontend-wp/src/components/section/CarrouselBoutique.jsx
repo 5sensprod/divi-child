@@ -180,7 +180,7 @@ export default function CarrouselBoutique() {
         <div className="axe-show-disc" aria-hidden="true">
           <div key={produit.id} className="axe-show-photo"
             onErrorCapture={() => setErreurs(old => [...old, produit.image])}>
-            <AxeProductImage src={produit.image} alt="" />
+            <AxeProductImage src={produit.image} thumbs={produit.thumbs} taille={400} alt="" />
           </div>
         </div>
       </div>

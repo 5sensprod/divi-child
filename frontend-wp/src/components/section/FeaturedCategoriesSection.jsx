@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Vignette } from "./RaccourcisRayons";
+import { vignette } from "../../utils/vignette";
 import { fetchFeaturedCategories, fetchOnlineCategories } from "../../services/axeCatalog";
 
 
@@ -34,8 +35,8 @@ const FeaturedCategoriesSection = () => {
             const enfants = catalogue.categories.filter(c => c.parent === category.id && c.image);
             return {
               ...category,
-              image: category.image || enfants.find(c => c.slug === "guitares-basses-guitares-electriques")?.image
-                || enfants[0]?.image,
+              image: vignette(category) || vignette(enfants.find(c => c.slug === "guitares-basses-guitares-electriques"))
+                || vignette(enfants[0]),
             };
           }),
         );

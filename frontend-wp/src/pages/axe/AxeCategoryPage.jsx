@@ -307,7 +307,7 @@ export const AxeProductCard = ({ product }) => {
         {/* Même hauteur d'image que la carte de référence : les grilles restent
             alignées, qu'un produit ait déjà une image en ligne ou non. */}
         <div className="flex h-52 items-center justify-center bg-white p-3">
-          <AxeProductImage src={product.image} alt={product.title} />
+          <AxeProductImage src={product.image} thumbs={product.thumbs} taille={208} alt={product.title} />
         </div>
       </Link>
 
