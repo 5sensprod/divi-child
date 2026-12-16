@@ -14,6 +14,7 @@ import { WishlistProvider } from "./context/WishlistContext";
 import AxeCategoryPage from "./pages/axe/AxeCategoryPage";
 import AxeProductPage from "./pages/axe/AxeProductPage";
 import AxeShopPage from "./pages/axe/AxeShopPage";
+import AxeSearchPage from "./pages/axe/AxeSearchPage";
 import LegalPage from "./pages/LegalPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import MesureAudience from "./hooks/MesureAudience";
@@ -181,6 +182,15 @@ const App = () => {
                 element={
                   <Layout>
                     <AxeShopPage />
+                  </Layout>
+                }
+              />
+
+              <Route
+                path="/recherche"
+                element={
+                  <Layout>
+                    <AxeSearchPage />
                   </Layout>
                 }
               />

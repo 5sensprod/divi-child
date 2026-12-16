@@ -102,13 +102,13 @@ const AxeProductFilter = ({
     <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-end gap-4">
         {onSearch && (
-          <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs text-gray-600">
+          <label className="flex w-full flex-col gap-1 text-xs font-semibold text-gray-800 sm:w-80">
             Rechercher dans ce rayon
             <span className="relative flex items-center">
               {searching && search ? (
-                <Loader2 className="pointer-events-none absolute left-3 h-4 w-4 animate-spin text-gray-400" aria-hidden="true" />
+                <Loader2 className="pointer-events-none absolute left-3 h-[18px] w-[18px] animate-spin text-pink-600" aria-hidden="true" />
               ) : (
-                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400" aria-hidden="true" />
+                <Search className="pointer-events-none absolute left-3 h-[18px] w-[18px] text-pink-600" aria-hidden="true" />
               )}
               <input
                 type="search"
@@ -119,7 +119,7 @@ const AxeProductFilter = ({
                 }}
                 placeholder="Nom, marque, référence…"
                 enterKeyHint="search"
-                className="w-full rounded-md border border-gray-200 py-2 pl-9 pr-9 text-sm text-gray-800 [&::-webkit-search-cancel-button]:hidden"
+                className="h-10 w-full rounded-lg border-2 border-slate-300 bg-slate-50 pl-10 pr-9 text-[15px] font-normal text-gray-900 placeholder:text-slate-500 focus:border-pink-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-pink-500/15 [&::-webkit-search-cancel-button]:hidden"
               />
               {saisie && (
                 <button

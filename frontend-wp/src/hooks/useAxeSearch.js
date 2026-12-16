@@ -2,8 +2,10 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // LA RECHERCHE DU CATALOGUE AXE, EN UN SEUL ENDROIT
 // ═══════════════════════════════════════════════════════════════════════════
-// Deux écrans la consomment — la modale du bandeau (`AxeSearch.jsx`) et la
-// section « Notre catalogue » de l'accueil (`AxeCatalogSearchSection.jsx`).
+// Consommé par la section « Notre catalogue » de l'accueil
+// (`AxeCatalogSearchSection.jsx`). La modale du bandeau (`AxeSearch.jsx`) l'a
+// quitté le 16 décembre 2026 pour `RechercheHeader.jsx` et la page
+// `/recherche`, qui lisent la pertinence et les filtres du serveur.
 // Ils n'ont ni la même mise en page ni le même voisinage, mais exactement le
 // même comportement : deux caractères minimum, 300 ms d'attente, retour à la
 // page 1 quand la requête change, message d'erreur du serveur affiché tel quel.

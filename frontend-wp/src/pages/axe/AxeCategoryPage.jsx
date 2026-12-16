@@ -186,12 +186,9 @@ const AxeCategoryPage = () => {
 
       <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-6">
         <div className="container-divi">
-          {category?.description && !loading && (
-            <p className="mb-6 max-w-4xl text-sm text-gray-600">
-              {category.description}
-            </p>
-          )}
-
+          {/* La description du rayon n'est plus affichée (16 décembre 2026,
+              décision du propriétaire) : elle reste servie aux moteurs par
+              `server/seo/page.php`. */}
           {/* Monté tant que le rayon est le bon, même pendant un chargement :
               sinon le champ de recherche perdrait le focus à chaque frappe. */}
           {rayonCharge && totalRayon > 0 && (

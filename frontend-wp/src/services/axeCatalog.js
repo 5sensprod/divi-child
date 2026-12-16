@@ -167,6 +167,41 @@ export async function fetchFeaturedCategories() {
 }
 
 /**
+ * La recherche du catalogue, avec pertinence, filtres et facettes
+ * (16 décembre 2026 — `catalog.php`, action `search`, règle dans
+ * `server/lib/recherche.php`).
+ *
+ * Filtres : `rayon` (identifiant de catégorie, branche comprise), `marque`
+ * (identifiant), `stock` (booléen), `max` (prix TTC). Tri : `pertinence`,
+ * `prix_asc`, `prix_desc`. `suggestions` ajoute les rayons et marques dont le
+ * nom répond à la saisie.
+ */
+export async function rechercherCatalogue({
+  q,
+  page = 1,
+  perPage = 24,
+  rayon,
+  marque,
+  stock = false,
+  max,
+  tri,
+  suggestions = false,
+} = {}) {
+  return await callCatalog({
+    action: "search",
+    q: (q || "").trim(),
+    page,
+    per_page: perPage,
+    rayon,
+    marque,
+    stock: stock ? 1 : undefined,
+    max,
+    tri: tri && tri !== "pertinence" ? tri : undefined,
+    suggestions: suggestions ? 1 : undefined,
+  });
+}
+
+/**
  * Recherche plein texte, paginée.
  *
  * Porte sur `name`, `sku` et `slug` — PAS sur la description, qui est du HTML :
