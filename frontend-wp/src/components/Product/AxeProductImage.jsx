@@ -63,6 +63,13 @@ const AxeProductImage = ({ src, alt = "", iconClassName = "h-8 w-8" }) => {
         ref={imageRef}
         src={src}
         alt={alt}
+        // Mesuré le 16 décembre 2026 (Lighthouse) : `/shop` téléchargeait
+        // 91 photos, 26 Mo, dont des originaux de 3,7 Mo, toutes au chargement
+        // — et leur décodage bloquait le fil principal plusieurs secondes.
+        // Le cadre est dimensionné par l'appelant (voir plus haut) : différer
+        // l'image ne fait rien bouger. Une image visible part tout de suite.
+        loading="lazy"
+        decoding="async"
         onLoad={() => setLoaded(true)}
         onError={() => setBroken(true)}
         className={`h-full w-full object-contain transition-opacity duration-300 ${
