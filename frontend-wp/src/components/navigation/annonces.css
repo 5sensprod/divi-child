@@ -98,7 +98,8 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
   --nav-height-scrolled: var(--menu-compact);
   background: #111827;
 }
-.axe-avec-annonces .axe-menu-initial .axe-infos { order: 1; }
+/* Annonces et infos restent JOINTES en haut, menu plein comme réduit
+   (demande du propriétaire, 16 décembre 2026) : pas d'`order` sur `.axe-infos`. */
 .axe-avec-annonces nav.axe-menu-reduit {
   background: linear-gradient(110deg, #162546, #1d4060);
   box-shadow: 0 4px 16px #08163033;
