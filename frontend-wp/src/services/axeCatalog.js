@@ -77,6 +77,7 @@ export async function fetchCategoryPage({
   page = 1,
   perPage = 24,
   spotlight = false,
+  q = "",
 } = {}) {
   return await callCatalog({
     action: "category",
@@ -85,6 +86,8 @@ export async function fetchCategoryPage({
     page,
     per_page: perPage,
     spotlight: spotlight ? 1 : undefined,
+    // Recherche DANS le rayon, branche comprise, côté serveur.
+    q: q || undefined,
   });
 }
 

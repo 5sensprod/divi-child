@@ -24,8 +24,8 @@
 // pas de sélecteur de disponibilité. Un menu à une seule entrée n'est pas un
 // filtre, c'est un ornement.
 
-import React from "react";
-import { RotateCcw } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Loader2, RotateCcw, Search, X } from "lucide-react";
 
 export const DEFAULT_AXE_FILTERS = {
   brand: "",
@@ -70,17 +70,26 @@ const AxeProductFilter = ({
   onChange,
   resultCount,
   hasMultiplePages = false,
+  // Recherche DANS le rayon (16 décembre 2026) : elle, est faite par le
+  // serveur sur toute la branche — pas sur la page affichée.
+  search = "",
+  onSearch = null,
+  searchTotal = 0,
+  searching = false,
 }) => {
+  const [saisie, setSaisie] = useState(search);
+  // L'URL a changé sans la frappe (retour arrière, autre rayon) : on suit.
+  useEffect(() => setSaisie(search), [search]);
+  useEffect(() => {
+    if (!onSearch || saisie.trim() === search) return undefined;
+    const attente = setTimeout(() => onSearch(saisie.trim()), 350);
+    return () => clearTimeout(attente);
+  }, [saisie, search, onSearch]);
+
   const brands = brandsOf(products);
   const hasStockVariety =
     products.some((product) => product.stock > 0) &&
     products.some((product) => !(product.stock > 0));
-
-  // Rien à proposer : une page d'une seule marque, tout en stock. La barre
-  // n'apparaît pas du tout plutôt que d'apparaître inerte.
-  if (brands.length < 2 && !hasStockVariety && products.length === 0) {
-    return null;
-  }
 
   const isActive =
     filters.brand !== "" ||
@@ -92,6 +101,40 @@ const AxeProductFilter = ({
   return (
     <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-end gap-4">
+        {onSearch && (
+          <label className="flex min-w-[220px] flex-1 flex-col gap-1 text-xs text-gray-600">
+            Rechercher dans ce rayon
+            <span className="relative flex items-center">
+              {searching && search ? (
+                <Loader2 className="pointer-events-none absolute left-3 h-4 w-4 animate-spin text-gray-400" aria-hidden="true" />
+              ) : (
+                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-gray-400" aria-hidden="true" />
+              )}
+              <input
+                type="search"
+                value={saisie}
+                onChange={(event) => setSaisie(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") onSearch(saisie.trim());
+                }}
+                placeholder="Nom, marque, référence…"
+                enterKeyHint="search"
+                className="w-full rounded-md border border-gray-200 py-2 pl-9 pr-9 text-sm text-gray-800 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {saisie && (
+                <button
+                  type="button"
+                  onClick={() => { setSaisie(""); onSearch(""); }}
+                  aria-label="Effacer la recherche"
+                  className="absolute right-2 rounded p-1 text-gray-400 hover:text-gray-700"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </span>
+          </label>
+        )}
+
         {brands.length > 1 && (
           <label className="flex flex-col gap-1 text-xs text-gray-600">
             Marque
@@ -138,10 +181,13 @@ const AxeProductFilter = ({
           />
         </label>
 
-        {isActive && (
+        {(isActive || search) && (
           <button
             type="button"
-            onClick={() => onChange(DEFAULT_AXE_FILTERS)}
+            onClick={() => {
+              onChange(DEFAULT_AXE_FILTERS);
+              if (search && onSearch) { setSaisie(""); onSearch(""); }
+            }}
             className="flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-600 transition-colors hover:bg-gray-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -152,7 +198,13 @@ const AxeProductFilter = ({
 
       {/* La précision sur la page courante n'est utile que lorsque la
           catégorie est réellement répartie sur plusieurs pages. */}
-      {(isActive || hasMultiplePages) && (
+      {search && !searching && (
+        <p className="mt-3 text-xs font-medium text-gray-700">
+          {searchTotal} produit{searchTotal > 1 ? "s" : ""} pour « {search} » dans tout le rayon.
+        </p>
+      )}
+
+      {(isActive || hasMultiplePages) && products.length > 0 && (
         <p className="mt-3 text-xs text-gray-500">
           {isActive
             ? hasMultiplePages

@@ -63,6 +63,7 @@ const AxeCategoryPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const slug = slugFromPath(location.pathname);
   const page = Math.max(1, Number(searchParams.get("page") || 1));
+  const recherche = searchParams.get("q") || "";
 
   const [state, setState] = useState({
     loading: true,
@@ -75,13 +76,13 @@ const AxeCategoryPage = () => {
   // l'autre laisserait croire qu'ils suivent la navigation.
   useEffect(() => {
     setFilters(DEFAULT_AXE_FILTERS);
-  }, [slug, page]);
+  }, [slug, page, recherche]);
 
   useEffect(() => {
     let cancelled = false;
     setState(previous => ({ ...previous, loading: true, error: null, data: previous.requestedSlug === slug ? previous.data : null }));
 
-    fetchCategoryPage({ slug, page, perPage: PER_PAGE, spotlight: true })
+    fetchCategoryPage({ slug, page, perPage: PER_PAGE, spotlight: true, q: recherche })
       .then((data) => {
         if (!cancelled) setState({ loading: false, error: null, data, requestedSlug: slug });
       })
@@ -93,7 +94,7 @@ const AxeCategoryPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [slug, page]);
+  }, [slug, page, recherche]);
 
   const { loading, error, data } = state;
   // Le nom de la catégorie demandée seulement : pendant un changement de rayon,
@@ -160,10 +161,20 @@ const AxeCategoryPage = () => {
   const total = data?.total || 0;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
 
+  // L'URL porte la page et la recherche : un lien partagé rouvre la même grille.
+  const parametres = (pageVoulue, q) => {
+    const suivants = {};
+    if (q) suivants.q = q;
+    if (pageVoulue > 1) suivants.page = String(pageVoulue);
+    return suivants;
+  };
   const goToPage = (next) => {
-    setSearchParams(next > 1 ? { page: String(next) } : {});
+    setSearchParams(parametres(next, recherche));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  const chercher = (q) => setSearchParams(parametres(1, q), { replace: true });
+  const rayonCharge = Boolean(data) && state.requestedSlug === slug;
+  const totalRayon = data?.total_rayon ?? total;
 
   return (
     <div>
@@ -181,13 +192,19 @@ const AxeCategoryPage = () => {
             </p>
           )}
 
-          {!loading && products.length > 0 && (
+          {/* Monté tant que le rayon est le bon, même pendant un chargement :
+              sinon le champ de recherche perdrait le focus à chaque frappe. */}
+          {rayonCharge && totalRayon > 0 && (
             <AxeProductFilter
               products={products}
               filters={filters}
               onChange={setFilters}
               resultCount={visibleProducts.length}
               hasMultiplePages={lastPage > 1}
+              search={recherche}
+              onSearch={chercher}
+              searchTotal={total}
+              searching={loading}
             />
           )}
 
@@ -202,7 +219,9 @@ const AxeCategoryPage = () => {
             </div>
           ) : products.length === 0 ? (
             <p className="py-12 text-center text-gray-500">
-              Aucun produit dans cette catégorie pour le moment.
+              {recherche
+                ? `Aucun produit de ce rayon ne correspond à « ${recherche} ».`
+                : "Aucun produit dans cette catégorie pour le moment."}
             </p>
           ) : visibleProducts.length === 0 ? (
             <p className="py-12 text-center text-gray-500">

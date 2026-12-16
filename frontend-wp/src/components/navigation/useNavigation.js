@@ -80,11 +80,15 @@ export const useNavigation = (menuItems = []) => {
     const cheminCourant = location.pathname.replace(/\/+$/, "") || "/";
     const isReactRoute = (url) => {
       if (!url || url === "/" || url === "" || url === "#") return true;
+      // Une ancre de l'accueil (`/#presse`) reste dans l'application : sans
+      // rechargement, et `Home.jsx` aligne la section.
+      if (url.startsWith("/#")) return true;
       return url.includes("/categorie-produit/") || url.includes("/shop");
     };
 
     const convertToReactUrl = (url) => {
       if (!url || url === "/" || url === "" || url === "#") return "/";
+      if (url.startsWith("/#")) return url;
       if (url.includes("/categorie-produit/")) {
         // Le CHEMIN COMPLET est conservé, y compris une hiérarchie
         // `parent/enfant`.

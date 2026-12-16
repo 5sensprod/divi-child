@@ -77,7 +77,9 @@ function diapositives({ category, spotlight = [], products = [] }, rayons, image
 }
 
 export default function EnteteRayon({ data, fil }) {
-  const { category, children = [], total } = data;
+  const { category, children = [] } = data;
+  // `total` suit une recherche dans le rayon ; l'en-tête compte le rayon entier.
+  const total = data.total_rayon ?? data.total;
   const [images, setImages] = useState(null);
   const [index, setIndex] = useState(0);
   const [echecs, setEchecs] = useState([]);
