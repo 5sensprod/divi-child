@@ -1,4 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Coda:wght@400;800&display=swap");
+/* Coda est chargée par `index.html` (<link> + preconnect), plus par un
+   `@import` ici : celui-ci n'était découvert qu'APRÈS le téléchargement de
+   cette feuille, ce qui enchaînait trois allers-retours bloquants
+   (CSS → CSS de Google → police). 16 décembre 2026. */
 
 @tailwind base;
 @tailwind components;
