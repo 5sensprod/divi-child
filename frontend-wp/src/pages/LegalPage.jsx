@@ -100,9 +100,9 @@ const LegalPage = () => {
               Hébergement
             </h2>
             <div className="text-gray-700">
-              <p className="font-semibold text-gray-900">OVH</p>
-              <p>2 rue Kellermann</p>
-              <p>59100 Roubaix</p>
+              <p className="font-semibold text-gray-900">IONOS SARL</p>
+              <p>7 place de la Gare, BP 70109</p>
+              <p>57201 Sarreguemines Cedex</p>
             </div>
           </section>
 
