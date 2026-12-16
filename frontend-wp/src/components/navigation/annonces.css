@@ -96,7 +96,10 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
   flex-direction: column;
   --nav-height: var(--menu-hauteur);
   --nav-height-scrolled: var(--menu-compact);
-  background: #111827;
+  /* Menu plein : transparent, il prend la couleur du haut de chaque page
+     (comme avant le 16 décembre 2026). Les deux lignes du haut gardent leur
+     fond ; le menu réduit a le sien, juste en dessous. */
+  background: transparent;
 }
 /* Annonces et infos restent JOINTES en haut, menu plein comme réduit
    (demande du propriétaire, 16 décembre 2026) : pas d'`order` sur `.axe-infos`. */
