@@ -1,17 +1,21 @@
 // frontend-wp/src/pages/axe/AxeShopPage.jsx
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   BookOpen,
   Cable,
+  ChevronLeft,
   ChevronRight,
   Drum,
   Guitar,
   Headphones,
   KeyboardMusic,
   Music2,
+  Phone,
   Speaker,
+  Star,
+  Wrench,
   Wind,
 } from "lucide-react";
 
@@ -24,13 +28,16 @@ import Breadcrumb from "../../components/UI/Breadcrumb";
 import RaccourcisRayons from "../../components/section/RaccourcisRayons";
 import CarrouselBoutique from "../../components/section/CarrouselBoutique";
 import AxeProductImage from "../../components/Product/AxeProductImage";
-import { AxeProductCard } from "./AxeCategoryPage";
 import VitrineMarques from "../../components/section/VitrineMarques";
-import VitrineSection from "../../components/section/VitrineSection";
+import VitrineSection, { CarteVitrine } from "../../components/section/VitrineSection";
 import CartesPlusieursFois from "../../components/section/CartesPlusieursFois";
 import { useTitrePage } from "../../hooks/useTitrePage";
+import { useVitrine } from "../../hooks/useVitrine";
+import "./axeShopPage.css";
 
 const MAX_VISIBLE_SUBCATEGORIES = 5;
+const ACCESSOIRES_GUITARE = "accessoire-guitares";
+const nombreEnFrancais = new Intl.NumberFormat("fr-FR");
 
 /**
  * Ordre éditorial de la boutique.
@@ -143,7 +150,7 @@ const FEATURED_UNIVERSES = [
       "housses",
       "produits-entretien",
     ],
-    coverSlug: "accessoire-guitares",
+    coverSlug: ACCESSOIRES_GUITARE,
     icon: Cable,
     accent: "from-slate-600 to-gray-400",
     iconColor: "text-slate-600",
@@ -259,7 +266,7 @@ const ShopSkeleton = () => (
   </div>
 );
 
-const UniverseCard = ({ universe, products, productsLoading }) => {
+const UniverseCard = ({ universe, products, productsLoading, note = null }) => {
   const Icon = universe.icon || Music2;
   const visualProducts = products.filter((product) => product.image).slice(0, 3);
   const visibleChildren = universe.children.slice(
@@ -378,6 +385,8 @@ const UniverseCard = ({ universe, products, productsLoading }) => {
             Explorer le rayon <ChevronRight className="h-4 w-4" />
           </Link>
         ) : null}
+
+        {note}
       </div>
     </article>
   );
@@ -389,12 +398,12 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
     : categoryUrl(department.root);
 
   return (
-    <article className="self-start overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md">
+    <article className="boutique-rayon-ligne">
       <div className="flex min-h-24">
         <Link
           to={productUrl}
           aria-label={product?.title || cleanName(department.root.name)}
-          className="flex w-24 shrink-0 items-center justify-center border-r border-gray-100 bg-gray-50 p-2"
+          className="boutique-rayon-miniature"
         >
           {productLoading ? (
             <span className="h-full w-full animate-pulse rounded-lg bg-gray-200" />
@@ -407,7 +416,7 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
           )}
         </Link>
 
-        <div className="min-w-0 flex-1 p-4">
+        <div className="min-w-0 flex-1 px-3 py-2.5">
           <Link
             to={categoryUrl(department.root)}
             className="flex items-center justify-between gap-3 font-semibold text-gray-900 transition-colors hover:text-pink-600"
@@ -417,7 +426,7 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
           </Link>
 
           {department.children.length > 0 && (
-            <div className="mt-3 border-t border-gray-100 pt-3">
+            <div className="mt-2 border-t border-slate-200/70 pt-2">
               <div className="flex flex-wrap gap-x-3 gap-y-2">
                 {department.children.map((category) => (
                   <Link
@@ -437,6 +446,111 @@ const SecondaryDepartment = ({ department, product, productLoading }) => {
   );
 };
 
+// Même disposition que les vitrines voisines (en-tête, flèches, rangée de
+// cartes qui défile), sur le fond sombre qui la distingue.
+function SelectionDuMoment({ produits }) {
+  const rangee = useRef(null);
+  const defiler = (sens) => {
+    const el = rangee.current;
+    if (el) el.scrollBy({ left: sens * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+
+  return (
+    <section className="py-10 boutique-choix-vitrine boutique-selection" aria-labelledby="titre-selection-boutique">
+      <div className="container-divi">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div>
+            <h2 id="titre-selection-boutique" className="flex items-center gap-2">
+              <Star aria-hidden="true" />
+              Notre sélection
+            </h2>
+            <p className="mt-1">Un produit choisi dans chaque univers du magasin</p>
+          </div>
+          {produits.length > 2 && (
+            <div className="boutique-selection-commandes">
+              <button type="button" onClick={() => defiler(-1)} aria-label="Produits précédents de la sélection">
+                <ChevronLeft size={17} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => defiler(1)} aria-label="Produits suivants de la sélection">
+                <ChevronRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+        <div
+          ref={rangee}
+          className="vitrine-piste flex snap-x snap-mandatory overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {produits.map((produit) => (
+            <CarteVitrine key={produit.id} produit={produit} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ChoixBoutique({ selection }) {
+  const nouveautes = useVitrine("nouveautes");
+  const coupsDeCoeur = useVitrine("coupsDeCoeur");
+  const [choix, setChoix] = useState("nouveautes");
+  const panneaux = [
+    { id: "nouveautes", titre: "Nouveautés", visible: nouveautes === null || nouveautes.length > 0 },
+    { id: "coupsDeCoeur", titre: "Coups de cœur", visible: coupsDeCoeur === null || coupsDeCoeur.length > 0 },
+    { id: "selection", titre: "Notre sélection", visible: selection.length > 0 },
+  ].filter(panneau => panneau.visible);
+  if (!panneaux.length) return null;
+  const actif = panneaux.some(panneau => panneau.id === choix) ? choix : panneaux[0].id;
+
+  return (
+    <section className="boutique-choix" aria-label="Les sélections de la Boutique">
+      <div className="container-divi">
+        {panneaux.length > 1 && (
+          <div className="boutique-choix-commandes" role="group" aria-label="Sélection à afficher">
+            {panneaux.map(({ id, titre }) => (
+              <button key={id} type="button" aria-pressed={id === actif}
+                aria-controls={"boutique-choix-" + id} onClick={() => setChoix(id)}>
+                {titre}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="boutique-choix-grille">
+          {panneaux.map(({ id }) => (
+            <div key={id} id={"boutique-choix-" + id}
+              className="boutique-choix-panneau" data-panneau={id} data-actif={id === actif}>
+              {id === "selection"
+                ? <SelectionDuMoment produits={selection} />
+                : <VitrineSection id={id} className="boutique-choix-vitrine" lectureAutomatique={false} />}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Le mot de l'atelier, en bas de la carte « Accessoires ».
+function NoteAtelier({ total }) {
+  return (
+    <div className="boutique-atelier">
+      <p>
+        <Wrench size={15} aria-hidden="true" />
+        <span>
+          {Number.isSafeInteger(total) && total > 0 && (
+            <><strong>{nombreEnFrancais.format(total)} {total === 1 ? "référence" : "références"}</strong> d’accessoires guitare au catalogue. </>
+          )}
+          L’atelier vous conseille aussi pour vos réparations et réglages.
+        </span>
+      </p>
+      <div className="boutique-atelier-liens">
+        <Link to={"/categorie-produit/" + ACCESSOIRES_GUITARE}>Accessoires guitare <ChevronRight size={14} aria-hidden="true" /></Link>
+        <a href="tel:+33326657495"><Phone size={14} aria-hidden="true" /> Appeler l’atelier</a>
+      </div>
+    </div>
+  );
+}
+
 const AxeShopPage = () => {
   useTitrePage("La Boutique");
   const [state, setState] = useState({
@@ -446,6 +560,7 @@ const AxeShopPage = () => {
   });
   const [universeProducts, setUniverseProducts] = useState({});
   const [secondaryProducts, setSecondaryProducts] = useState({});
+  const [totalAccessoires, setTotalAccessoires] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -481,7 +596,7 @@ const AxeShopPage = () => {
 
     let cancelled = false;
     setUniverseProducts({});
-
+    setTotalAccessoires(null);
     shop.featured.forEach((universe) => {
       const slug =
         universe.coverSlug ||
@@ -499,6 +614,7 @@ const AxeShopPage = () => {
       fetchCategoryWithProducts({ slug, limit: 12 })
         .then((data) => {
           if (cancelled) return;
+          if (slug === ACCESSOIRES_GUITARE) setTotalAccessoires(data.total);
           setUniverseProducts((previous) => ({
             ...previous,
             [universe.key]: data.products || [],
@@ -576,7 +692,7 @@ const AxeShopPage = () => {
 
   const breadcrumbItems = [
     { label: "Accueil", path: "/" },
-    { label: "Boutique" },
+    { label: "La Boutique" },
   ];
 
   return (
@@ -584,22 +700,18 @@ const AxeShopPage = () => {
       <section className="relative overflow-hidden page-content pt-32 pb-6 md:pt-36 md:pb-6">
         <Background variant="ocean-night" opacity={1} animated={true} />
         <div className="container-divi relative z-10">
-          <div className="mb-4 flex justify-end">
+          <div className="axe-shop-entete">
+            <h1>La Boutique</h1>
             <Breadcrumb items={breadcrumbItems} />
           </div>
-
-          <h1 className="sr-only">La boutique</h1>
           <CarrouselBoutique />
         </div>
       </section>
 
       <RaccourcisRayons univers={shop.featured} categories={state.categories} produits={universeProducts} />
-      <VitrineSection id="nouveautes" />
-      <CartesPlusieursFois />
-      <VitrineMarques />
-      <VitrineSection id="coupsDeCoeur" className="bg-gray-50" />
+      <ChoixBoutique selection={showcaseProducts} />
 
-      <section className="bg-gradient-to-br from-gray-50 to-gray-100 py-10">
+      <section className="boutique-rayons" aria-label="Rayons de la Boutique">
         <div className="container-divi">
           {state.error ? (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900">
@@ -614,17 +726,15 @@ const AxeShopPage = () => {
             </p>
           ) : (
             <>
-              <div className="mb-7">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-600">
-                  Commencer ici
-                </p>
-                <h2 className="mt-1 text-2xl font-bold text-gray-950">
-                  Les grands univers du magasin
-                </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                  Retrouvez directement les familles les plus recherchées et
-                  leurs principaux rayons.
-                </p>
+              <div className="boutique-rayons-entete">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-700">
+                    Commencer ici
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold text-slate-950">
+                    Les grands univers du magasin
+                  </h2>
+                </div>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-12">
@@ -636,43 +746,22 @@ const AxeShopPage = () => {
                     productsLoading={
                       !Object.hasOwn(universeProducts, universe.key)
                     }
+                    note={
+                      universe.key === "accessoires" ? (
+                        <NoteAtelier total={totalAccessoires} />
+                      ) : null
+                    }
                   />
                 ))}
               </div>
 
-              {showcaseProducts.length > 0 && (
-                <section className="mt-12">
-                  <div className="mb-6 flex items-end justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-600">
-                        Une boutique qui se découvre
-                      </p>
-                      <h2 className="mt-1 text-2xl font-bold text-gray-950">
-                        Notre sélection du moment
-                      </h2>
-                      <p className="mt-1 text-sm text-gray-500">
-                        Un aperçu des produits disponibles dans les grands
-                        univers du magasin.
-                      </p>
-                    </div>
-                    <Music2 className="hidden h-7 w-7 text-gray-300 sm:block" />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {showcaseProducts.map((product) => (
-                      <AxeProductCard key={product.id} product={product} />
-                    ))}
-                  </div>
-                </section>
-              )}
-
               {shop.otherRoots.length > 0 && (
-                <div className="mt-12 border-t border-gray-200 pt-9">
+                <section className="boutique-autres-rayons" aria-labelledby="titre-autres-rayons">
                   <div className="mb-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gray-400">
+                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-800">
                       Pour aller plus loin
                     </p>
-                    <h2 className="mt-1 text-xl font-bold text-gray-900">
+                    <h2 id="titre-autres-rayons" className="mt-1 text-2xl font-bold text-slate-950">
                       Autres rayons
                     </h2>
                   </div>
@@ -692,12 +781,15 @@ const AxeShopPage = () => {
                       />
                     ))}
                   </div>
-                </div>
+                </section>
               )}
             </>
           )}
         </div>
       </section>
+
+      <VitrineMarques />
+      <CartesPlusieursFois />
     </div>
   );
 };

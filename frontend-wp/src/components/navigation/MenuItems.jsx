@@ -6,7 +6,8 @@ import { ChevronDown, Search, ShoppingCart, X, Menu } from "lucide-react";
 export const MenuLink = ({ item, className, onClick, onMouseEnter, children }) => {
   if (item.isReactRoute) {
     return (
-      <Link to={item.reactUrl} className={className} onClick={onClick} onMouseEnter={onMouseEnter}>
+      <Link to={item.reactUrl} aria-current={item.isActive ? "page" : undefined}
+        className={className} onClick={onClick} onMouseEnter={onMouseEnter}>
         {children || item.title}
       </Link>
     );
@@ -179,7 +180,9 @@ export const MobileMenuItem = ({
     <div className="mb-1">
       <div className="flex items-center">
       {direct && (
-        <MenuLink item={item} onClick={onClose} className={`mobile-menu-item mobile-menu-item-inactive flex-1 ${indentClass}`} />
+        <MenuLink item={item} onClick={onClose} className={`mobile-menu-item flex-1 ${indentClass} ${
+          item.isActive ? "mobile-menu-item-active" : "mobile-menu-item-inactive"
+        }`} />
       )}
       <button
         aria-expanded={isSubmenuOpen}

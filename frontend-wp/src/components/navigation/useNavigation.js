@@ -77,6 +77,7 @@ export const useNavigation = (menuItems = []) => {
   const organizedMenu = useMemo(() => {
     if (!menuItems?.length) return [];
 
+    const cheminCourant = location.pathname.replace(/\/+$/, "") || "/";
     const isReactRoute = (url) => {
       if (!url || url === "/" || url === "" || url === "#") return true;
       return url.includes("/categorie-produit/") || url.includes("/shop");
@@ -129,7 +130,7 @@ export const useNavigation = (menuItems = []) => {
             parent: parentMenuId,
             isReactRoute: true,
             reactUrl,
-            isActive: location.pathname === reactUrl,
+            isActive: cheminCourant === reactUrl,
             children: buildCatalogChildren(category, id),
           };
         });
@@ -168,7 +169,7 @@ export const useNavigation = (menuItems = []) => {
             ...item,
             isReactRoute: isReact,
             reactUrl,
-            isActive: isReact && location.pathname === reactUrl,
+            isActive: isReact && cheminCourant === reactUrl,
             children,
           };
         });

@@ -1,0 +1,40 @@
+{
+  "videos": [
+    {
+      "url": "https://www.instagram.com/reel/Dg-n5KFuN14/",
+      "legende": "Les ukulélés Kala au magasin",
+      "date": "2026-12-15",
+      "vignette": "/assets/videos-magasin/ukuleles-kala.webp"
+    },
+    {
+      "url": "https://www.instagram.com/reel/Dg8DkhiMtAA/",
+      "legende": "Pack piano numérique Casio CDP-S110",
+      "date": "2026-12-14",
+      "vignette": "/assets/videos-magasin/piano-casio.webp"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DgkxUXdM9I8/",
+      "legende": "Les fêtes chez Axe Musique",
+      "date": "2026-12-05",
+      "vignette": "/assets/videos-magasin/fetes.webp"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DfQkP-5tLSV/",
+      "legende": "Axe Live · une voix sur la scène du magasin",
+      "date": "2026-11-03",
+      "vignette": "/assets/videos-magasin/axe-live-chant.webp"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DfQewjbNgeI/",
+      "legende": "Axe Live · scène ouverte avec Two are One",
+      "date": "2026-11-03",
+      "vignette": "/assets/videos-magasin/axe-live-blues.webp"
+    },
+    {
+      "url": "https://www.instagram.com/reel/DeM17s7C-tT/",
+      "legende": "Jason essaie l’ampli Laney Lionheart",
+      "date": "2026-10-07",
+      "vignette": "/assets/videos-magasin/laney-lionheart.webp"
+    }
+  ]
+}

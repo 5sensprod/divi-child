@@ -76,7 +76,7 @@ const Fleche = ({ sens, onClick }) => {
   );
 };
 
-const VitrineSection = ({ id, className = "bg-white" }) => {
+const VitrineSection = ({ id, className = "bg-white", lectureAutomatique = true }) => {
   const vitrine = VITRINES[id];
   const Icone = ICONES[id];
   const produits = useVitrine(id);
@@ -88,7 +88,7 @@ const VitrineSection = ({ id, className = "bg-white" }) => {
     const fin = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
     const pas = el.children[1].offsetLeft - el.children[0].offsetLeft;
     el.scrollTo({ left: fin ? 0 : el.scrollLeft + pas, behavior: "smooth" });
-  }, 3500, Boolean(produits?.length > 1));
+  }, 3500, lectureAutomatique && Boolean(produits?.length > 1));
 
   if (produits !== null && produits.length === 0) return null;
 
@@ -123,7 +123,7 @@ const VitrineSection = ({ id, className = "bg-white" }) => {
           {...auto.interactions}
           // Barre de défilement masquée : flèches sur desktop, doigt sur
           // mobile, molette et pavé partout. La rangée reste défilante.
-          className="-mx-3 sm:-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-3 sm:scroll-px-4 px-3 sm:px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="vitrine-piste -mx-3 sm:-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-3 sm:scroll-px-4 px-3 sm:px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {produits === null
             ? Array.from({ length: 6 }, (_, i) => (

@@ -1,6 +1,6 @@
 import { usePhotoRayon } from "../../hooks/usePhotoRayon";
 import { Link } from "react-router-dom";
-import { Music2 } from "lucide-react";
+import { Cable, Drum, Music2 } from "lucide-react";
 import "./raccourcisRayons.css";
 
 export function Vignette({ rayon, titre, image, produit, Icone = Music2 }) {
@@ -26,6 +26,12 @@ export function Vignette({ rayon, titre, image, produit, Icone = Music2 }) {
   );
 }
 
+const RAYONS_EN_PLUS = [
+  { slug: "violons-2" },
+  { slug: "accessoires-percussion", titre: "Percussions", Icone: Drum },
+  { slug: "accessoires-divers-2", titre: "Accessoires", Icone: Cable },
+];
+
 export default function RaccourcisRayons({ univers, categories, produits = {} }) {
   // La photo du rayon prime, puis celle du sous-rayon de couverture.
   // Les produits de ce même univers sont déjà chargés par AxeShopPage.
@@ -36,10 +42,17 @@ export default function RaccourcisRayons({ univers, categories, produits = {} })
     image: u.root.image || u.children.find(c => c.parent === u.root.id && c.slug === u.coverSlug)?.image,
     produit: produits[u.key]?.find(p => p.image)?.image,
   }));
-  const violons = categories.find(c => !c.parent && c.slug === "violons-2");
-  if (violons && !rayons.some(r => r.rayon.id === violons.id)) {
-    rayons.push({ rayon: violons, titre: violons.name, image: violons.image });
-  }
+  // Rayons sans univers de la grille, ajoutés à la suite. Les deux derniers
+  // de la liste (avec les vents) sont hors de la vue : on défile à droite.
+  RAYONS_EN_PLUS.forEach(({ slug, titre, Icone }) => {
+    const rayon = categories.find(c => !c.parent && c.slug === slug);
+    if (rayon && !rayons.some(r => r.rayon.id === rayon.id)) {
+      rayons.push({ rayon, titre: titre || rayon.name, image: rayon.image, Icone });
+    }
+  });
+  // Les instruments à vent ferment toujours la rangée.
+  const vents = rayons.findIndex(r => r.rayon.slug === "instruments-a-vent");
+  if (vents >= 0) rayons.push(...rayons.splice(vents, 1));
   if (!rayons.length) return null;
 
   return (

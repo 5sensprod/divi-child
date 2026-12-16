@@ -1,0 +1,68 @@
+
+.boutique-choix { padding-block: clamp(16px,2.4vw,32px); background: linear-gradient(110deg,#f7eff8,#f4f7fc 55%,#e9f8fa); }
+.boutique-choix-grille { display:grid; grid-auto-columns:minmax(0,1fr); gap:clamp(10px,1.15vw,17px); }
+.boutique-choix-panneau { min-width:0; }
+.boutique-choix-panneau > section { height:100%; padding:clamp(12px,1.15vw,18px); border:1px solid #d5e0ee; border-radius:17px; }
+.boutique-choix-commandes { display:flex; gap:5px; margin-bottom:8px; padding:4px; border:1px solid #d4dfef; border-radius:13px; background:#e8edf7; }
+.boutique-choix-commandes button { flex:1; padding:6px; min-height:36px; border-radius:9px; color:#233554; font-size:clamp(11px,3.2vw,14px); font-weight:690; line-height:1.2; }
+.boutique-choix-commandes button[aria-pressed="true"] { background:#172541; color:#fff; }
+.boutique-choix-vitrine { color:#17213a; background:linear-gradient(150deg,#daeff7,#fff 64%); }
+[data-panneau="coupsDeCoeur"] .boutique-choix-vitrine { background:linear-gradient(145deg,#f0def3,#fff 64%); }
+.boutique-choix-vitrine > .container-divi { padding-inline:0; }
+.boutique-choix-vitrine .vitrine-piste { gap:8px; margin-inline:0; padding-inline:0; scroll-padding-inline:0; }
+.boutique-choix-vitrine .vitrine-piste > * { width:calc((100% - 8px) / 2); min-width:0; }
+.boutique-choix-vitrine .vitrine-piste > a > div:first-child { height:clamp(105px,11vw,155px); }
+.boutique-choix-vitrine .vitrine-piste > a > div:last-child { padding:8px; }
+.boutique-choix-vitrine .vitrine-piste > div { height:216px; }
+.boutique-choix-vitrine > .container-divi > div:first-child { margin-bottom:11px; gap:7px; }
+.boutique-choix-vitrine > .container-divi > div:first-child button, .boutique-selection-commandes button {
+  display:grid; flex:none; width:32px; height:32px; place-items:center; border:1px solid currentColor; border-radius:50%;
+}
+.boutique-choix-vitrine > .container-divi > div:first-child button { border-color:#bac9df; }
+.boutique-choix-vitrine h2, .boutique-selection h2 { font:800 clamp(18px,1.55vw,25px)/1.16 Epilogue,sans-serif; letter-spacing:-.025em; }
+.boutique-choix-vitrine h2 svg { width:19px; height:19px; flex:none; }
+.boutique-choix-vitrine h2 + p { font-size:12px; }
+.boutique-selection {
+  color:#fff;
+  background:radial-gradient(ellipse at 100% 0%,#154960,transparent 70%),
+    radial-gradient(ellipse at 0% 100%,#48234e,transparent 72%),#14203b;
+}
+.boutique-choix-vitrine.boutique-selection h2 { color:#fff; }
+.boutique-selection h2 svg { width:19px; height:19px; flex:none; color:#a4efff; }
+.boutique-selection h2 + p { color:#c3d3ea; }
+.boutique-selection-commandes { display:flex; gap:8px; }
+.boutique-choix-vitrine.boutique-selection > .container-divi > div:first-child button { color:#a4efff; border-color:#87c4df70; }
+.boutique-selection-commandes button:hover { background:#ffffff20; }
+.boutique-selection .vitrine-piste > a { border-color:transparent; }
+.boutique-choix :focus-visible { outline:2px solid #25849b; outline-offset:2px; }
+@media (min-width:1024px) {
+  .boutique-choix-commandes { display:none; }
+  .boutique-choix-grille { grid-auto-flow:column; }
+}
+@media (max-width:1023px) {
+  .boutique-choix-panneau[data-actif="false"] { display:none; }
+}
+@media (min-width:640px) and (max-width:1023px) {
+  .boutique-choix-vitrine .vitrine-piste > * { width:calc((100% - 16px) / 3); }
+}
+.boutique-rayons { padding-block:clamp(24px,4vw,52px); background:linear-gradient(135deg,#f8f2fb,#f5f8ff 55%,#eef8f9); }
+.boutique-rayons-entete { display:grid; align-items:center; gap:14px 28px; margin-bottom:20px; }
+.boutique-atelier { margin-top:auto; }
+.boutique-atelier > p {
+  display:flex; gap:8px; align-items:flex-start; margin-top:14px; padding-top:12px;
+  border-top:1px solid #e5e7eb; color:#4b5563; font-size:13px; line-height:1.45;
+}
+.boutique-atelier > p svg { flex:none; margin-top:2px; color:#475569; }
+.boutique-atelier strong { color:#0f172a; font-weight:700; }
+.boutique-atelier-liens { display:flex; flex-wrap:wrap; gap:5px 16px; margin-top:6px; padding-left:23px; }
+.boutique-atelier-liens a { display:inline-flex; gap:4px; align-items:center; color:#db2777; font-size:12px; font-weight:700; }
+.boutique-atelier-liens a:hover { text-decoration:underline; }
+.boutique-autres-rayons {
+  margin-top:clamp(25px,4vw,52px); padding:clamp(14px,2.4vw,29px); border:1px solid #c8dce6;
+  border-radius:20px; background:linear-gradient(135deg,#dceef6,#eff4fc 54%,#f6edf6);
+}
+.boutique-rayon-ligne { align-self:stretch; border-bottom:1px solid #93aec384; border-radius:10px; background:#ffffff8f; }
+.boutique-rayon-miniature {
+  display:grid; place-items:center; width:clamp(54px,6vw,76px); min-height:68px; flex:none;
+  padding:7px; border-radius:10px; background:#fff;
+}

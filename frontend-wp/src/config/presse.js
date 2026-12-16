@@ -1,0 +1,60 @@
+// Titres et dates des éditions web, du plus récent au plus ancien.
+const hebdo = "L’Hebdo du Vendredi";
+export const articles = [
+  {
+    media: hebdo,
+    date: "2026-04-05",
+    title: "« Ça jase à Châlons » : lancement des réjouissances ce mardi 7 avril",
+    summary: "Le festival s’ouvre chez Axe Musique avec un atelier jazz du conservatoire. Le magasin accueille aussi une rencontre avec le contrebassiste américain Darryl Hall.",
+    url: "https://www.lhebdoduvendredi.com/article/55603/ca-jase-a-chalons-lancement-des-rejouissances-ce-mardi-7-avril",
+    cover: ["Jazz", "Châlons", "#c82066"],
+  },
+  {
+    media: hebdo,
+    date: "2025-06-20",
+    title: "Une myriade de concerts dans les rues de Châlons",
+    summary: "Pour la Fête de la musique, Extra T-Rex présente son projet new wave chez Axe Musique. La rue Lochet fait partie du parcours de concerts dans le centre-ville.",
+    url: "https://www.lhebdoduvendredi.com/article/52807/une-myriade-de-concerts-dans-les-rues-de-chalons",
+    cover: ["Fête de la", "musique", "#006b85"],
+  },
+  {
+    media: hebdo,
+    date: "2025-03-30",
+    title: "Quatre jours de jazz à Châlons",
+    summary: "Axe Musique organise la troisième édition de « Ça jase à Châlons » avec Musiques sur la Ville. Christophe Lartilleux y consacre une masterclass à Django Reinhardt.",
+    url: "https://www.lhebdoduvendredi.com/article/51965/quatre-jours-de-jazz-a-chalons",
+    cover: ["Jazz", "manouche", "#5b3db0"],
+  },
+  {
+    media: hebdo,
+    date: "2024-04-03",
+    title: "Week-end so jazzy du côté de Châlons",
+    summary: "Axe Musique et Musiques sur la Ville font résonner le jazz dans les commerces du centre-ville. Deux guitaristes sont à l’affiche des masterclasses, Christophe Lartilleux et Fred Chapellier.",
+    url: "https://www.lhebdoduvendredi.com/article/48895/week-end-so-jazzy-du-cote-de-chalons",
+    cover: ["Guitares", "& jazz", "#b43c15"],
+  },
+  {
+    media: hebdo,
+    date: "2024-03-28",
+    title: "Châlons, capitale du jazz !",
+    summary: "Le journal revient sur la renaissance du Printemps du jazz. Axe Musique coordonne cette édition avec Musiques sur la Ville et les commerçants châlonnais.",
+    url: "https://www.lhebdoduvendredi.com/article/48807/chalons-capitale-du-jazz",
+    cover: ["Jazz", "en ville", "#126659"],
+  },
+  {
+    media: "L’Union",
+    date: "2020-12-21",
+    title: "Une situation inédite pour le magasin de musique de Châlons-en-Champagne",
+    summary: "L’Union consacre un article à la situation d’Axe Musique à Châlons-en-Champagne en décembre 2020.",
+    url: "https://www.lunion.fr/id217288/article/2020-12-21/une-situation-inedite-pour-le-magasin-de-musique-de-chalons-en-champagne",
+    cover: ["Rue", "Lochet", "#3f50ae"],
+  },
+  {
+    media: "L’Union",
+    date: "2019-11-07",
+    title: "Cela fait 20 ans qu’Axe musique est installé à Châlons",
+    summary: "L’Union revient sur les vingt ans de présence d’Axe Musique à Châlons-en-Champagne.",
+    url: "https://www.lunion.fr/id106774/article/2019-11-07/cela-fait-20-ans-quaxe-musique-est-installe-chalons",
+    cover: ["20 ans", "à Châlons", "#9f285f"],
+  },
+];

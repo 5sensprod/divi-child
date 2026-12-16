@@ -60,18 +60,56 @@
   .axe-rayons-liste a { flex-basis: 27vw; font-size: 13px; }
   .axe-rayon-photo { aspect-ratio: 1.08; border-radius: 12px; }
 }
-.axe-rayons-accueil { padding: 28px 0 12px; }
+.axe-rayons-accueil {
+  padding: clamp(20px, 3vw, 38px) 0 clamp(12px, 2vw, 24px);
+  color: #f8faff;
+  border-color: #52618385;
+  background: radial-gradient(ellipse at 95% 0%, #153b51, transparent 62%),
+    radial-gradient(ellipse at 0% 100%, #382044, transparent 65%), #11172c;
+}
+.axe-rayons-accueil h2 { color: #f8faff; }
+.axe-rayons-accueil a[href="/shop"] { color: #a4efff; }
+.axe-rayons-accueil .axe-rayons-liste {
+  --rayon-ecart: clamp(10px, 1.1vw, 18px);
+  --rayons-par-vue: 5;
+  gap: var(--rayon-ecart);
+  scroll-snap-type: x mandatory;
+  scrollbar-color: #7e9abf #182541;
+}
 .axe-rayons-accueil .axe-rayon-photo { aspect-ratio: 1.65; }
 .axe-rayons-accueil .axe-rayon-produit {
   background: white;
   filter: none;
   padding: 3%;
 }
-.axe-rayons-accueil .axe-rayons-liste a { max-width: 290px; font-size: 16px; }
+.axe-rayons-accueil .axe-rayons-liste a {
+  flex: 1 0 calc((100% - (var(--rayons-par-vue) - 1) * var(--rayon-ecart)) / var(--rayons-par-vue));
+  max-width: 290px;
+  color: #eff5ff;
+  font-size: 16px;
+}
+.axe-rayons-accueil .axe-rayons-liste a:is(:hover, :focus-visible) { color: #ffb6d6; }
+.axe-rayons-accueil .axe-rayons-liste a:focus-visible { outline-color: #a4efff; }
 @media (max-width: 767px) {
-  .axe-rayons-accueil { padding: 20px 0 8px; }
-  .axe-rayons-accueil .axe-rayons-liste a { flex-basis: 36vw; font-size: 14px; }
+  .axe-rayons-accueil .axe-rayons-liste { --rayons-par-vue: 3; }
+  .axe-rayons-accueil .axe-rayons-liste a { font-size: 14px; }
   .axe-rayons-accueil .axe-rayon-photo { aspect-ratio: 1.2; }
   .axe-rayons-accueil h2 { font-size: 18px; }
   .axe-rayons-accueil a[href="/shop"] { font-size: 12px; }
+}
+@media (max-width: 479px) {
+  .axe-rayons-accueil .axe-rayons-liste { --rayons-par-vue: 2; }
+}
+/* Boutique : huit rayons dans la vue, les suivants en défilant à droite. */
+@media (min-width: 768px) {
+  .axe-rayons:not(.axe-rayons-accueil) .axe-rayons-liste {
+    --rayon-ecart: clamp(10px, 1.1vw, 18px);
+    --rayons-par-vue: 8;
+  }
+  .axe-rayons:not(.axe-rayons-accueil) .axe-rayons-liste a {
+    flex: 0 0 calc((100% - (var(--rayons-par-vue) - 1) * var(--rayon-ecart)) / var(--rayons-par-vue));
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .axe-rayons:not(.axe-rayons-accueil) .axe-rayons-liste { --rayons-par-vue: 6; }
 }

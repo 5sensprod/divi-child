@@ -1,79 +1,110 @@
-// src/components/UI/LeafletMap.jsx
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const LeafletMap = ({
-  center = [48.8566, 2.3522],
+const attributionOSM = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const centreParDefaut = [48.8566, 2.3522];
+const sansRepere = [];
+let chargementLeaflet;
+
+function chargerLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+
+  if (!chargementLeaflet) {
+    const dossier = "https://unpkg.com/leaflet@1.9.4/dist/";
+    const feuille = document.createElement("link");
+    feuille.rel = "stylesheet";
+    feuille.href = dossier + "leaflet.css";
+    document.head.appendChild(feuille);
+
+    chargementLeaflet = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = dossier + "leaflet.js";
+      script.onload = () => resolve(window.L);
+      script.onerror = () => {
+        script.remove();
+        feuille.remove();
+        chargementLeaflet = undefined;
+        reject(new Error("Leaflet indisponible"));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  return chargementLeaflet;
+}
+
+export default function LeafletMap({
+  center = centreParDefaut,
   zoom = 13,
-  markers = [],
-  className = "w-full h-full", // ← remplit son parent
-  tileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-  attribution = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-}) => {
-  const mapRef = useRef(null);
-  const mapInstanceRef = useRef(null);
-  const resizeObserverRef = useRef(null);
+  markers = sansRepere,
+  className = "w-full h-full",
+  tileUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution = attributionOSM,
+}) {
+  const conteneur = useRef(null);
+  const carte = useRef(null);
+  const [leaflet, setLeaflet] = useState(null);
+  const [latitude, longitude] = center;
 
   useEffect(() => {
-    const initMap = async () => {
-      if (typeof window !== "undefined" && !window.L) {
-        const link = document.createElement("link");
-        link.rel = "stylesheet";
-        link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
-        document.head.appendChild(link);
+    let monte = true;
+    chargerLeaflet()
+      .then(bibliotheque => { if (monte) setLeaflet(bibliotheque); })
+      .catch(() => { /* L’itinéraire reste disponible sous la carte. */ });
+    return () => { monte = false; };
+  }, []);
 
-        const script = document.createElement("script");
-        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
-        await new Promise((resolve) => {
-          script.onload = resolve;
-          document.head.appendChild(script);
+  useEffect(() => {
+    if (!leaflet) return;
+    const element = conteneur.current;
+    const instance = leaflet.map(element, { center: [latitude, longitude], zoom });
+    carte.current = instance;
+
+    for (const { position, label, popup } of markers) {
+      const options = { title: label, alt: label };
+      if (label) {
+        const nom = document.createElement("span");
+        if (label.trim().toLowerCase() === "axe musique") {
+          nom.className = "carte-magasin-signature";
+          const axe = document.createElement("span");
+          axe.className = "logo-text-axe";
+          axe.textContent = "AXE";
+          const musique = document.createElement("span");
+          musique.className = "logo-text-musique";
+          musique.textContent = "MUSIQUE";
+          nom.append(axe, " ", musique);
+        } else {
+          nom.textContent = label;
+        }
+        options.icon = leaflet.divIcon({
+          className: "carte-magasin-repere",
+          html: nom,
+          iconSize: [76, 44],
+          iconAnchor: [38, 49],
+          popupAnchor: [0, -47],
         });
       }
-    };
-
-    const createMap = async () => {
-      await initMap();
-
-      if (mapRef.current && window.L && !mapInstanceRef.current) {
-        const map = window.L.map(mapRef.current, {
-          center,
-          zoom,
-          zoomControl: true,
-        });
-
-        window.L.tileLayer(tileUrl, { attribution }).addTo(map);
-
-        markers.forEach((m) => {
-          const mk = window.L.marker(m.position).addTo(map);
-          if (m.popup) mk.bindPopup(m.popup);
-        });
-
-        mapInstanceRef.current = map;
-
-        // important : invalider la taille après le render + sur resize
-        setTimeout(() => map.invalidateSize(), 0);
-        resizeObserverRef.current = new ResizeObserver(() => {
-          map.invalidateSize();
-        });
-        resizeObserverRef.current.observe(mapRef.current);
+      const marker = leaflet.marker(position, options).addTo(instance);
+      if (popup) {
+        const adresse = document.createElement("span");
+        adresse.textContent = popup;
+        marker.bindPopup(adresse);
       }
-    };
+    }
 
-    createMap();
-
+    const dimensions = new ResizeObserver(() => instance.invalidateSize({ pan: false }));
+    dimensions.observe(element);
     return () => {
-      if (resizeObserverRef.current) {
-        resizeObserverRef.current.disconnect();
-        resizeObserverRef.current = null;
-      }
-      if (mapInstanceRef.current) {
-        mapInstanceRef.current.remove();
-        mapInstanceRef.current = null;
-      }
+      dimensions.disconnect();
+      instance.remove();
+      carte.current = null;
     };
-  }, [center, zoom, markers, tileUrl, attribution]);
+  }, [leaflet, latitude, longitude, zoom, markers]);
 
-  // plus de minHeight fixe : on laisse le parent décider
-  return <div ref={mapRef} className={className} style={{ height: "100%" }} />;
-};
+  useEffect(() => {
+    if (!leaflet || !carte.current) return;
+    const fond = leaflet.tileLayer(tileUrl, { attribution }).addTo(carte.current);
+    return () => { fond.remove(); };
+  }, [leaflet, latitude, longitude, zoom, markers, tileUrl, attribution]);
 
-export default LeafletMap;
+  return <div ref={conteneur} className={className} style={{ height: "100%" }} />;
+}

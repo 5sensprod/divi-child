@@ -1,21 +1,48 @@
-import React from "react";
+import DansLaPresse from "../components/section/DansLaPresse";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import EnDirectDuMagasin from "../components/section/EnDirectDuMagasin";
 import Title from "../components/UI/Title";
 import AnimatedStats from "../components/UI/AnimatedStats";
 import CTASection from "../components/UI/CTASection";
 import Background from "../components/UI/Background";
 import HeroSlider from "../components/UI/HeroSlider";
 import BrandCarousel from "../components/UI/BrandCarousel";
-import AxeCatalogSearchSection from "../components/section/AxeCatalogSearchSection";
 import FeaturedCategoriesSection from "../components/section/FeaturedCategoriesSection";
 import VitrineSection from "../components/section/VitrineSection";
 import CartesPlusieursFois from "../components/section/CartesPlusieursFois";
 import { SITE_INFO } from "../utils/constants";
 import { useTitrePage } from "../hooks/useTitrePage";
+import "./home.css";
 
 const Home = () => {
   useTitrePage(null);
+  const { hash, search } = useLocation();
+  const accueil = useRef(null);
+
+  useEffect(() => {
+    if (hash !== "#presse") return;
+    const page = accueil.current;
+    const ancre = page?.querySelector("#presse");
+    if (!ancre) return;
+
+    // Les vitrines asynchrones peuvent agrandir la page après le saut initial.
+    const aligner = () => ancre.scrollIntoView({ block: "start", behavior: "instant" });
+    const dimensions = new ResizeObserver(aligner);
+    const evenements = ["wheel", "touchstart", "pointerdown", "keydown"];
+    const arreter = () => {
+      dimensions.disconnect();
+      clearTimeout(delai);
+      evenements.forEach(type => window.removeEventListener(type, arreter));
+    };
+    const delai = setTimeout(arreter, 3000);
+    evenements.forEach(type => window.addEventListener(type, arreter, { passive: true }));
+    dimensions.observe(page);
+    aligner();
+    return arreter;
+  }, [hash, search]);
   return (
-    <div>
+    <div ref={accueil}>
       {/* HERO contrôlé par la page */}
       <section
         id="hero"
@@ -28,34 +55,23 @@ const Home = () => {
         />
       </section>
 
-      {/* ─── Marques ────────────────────────────────────────────────────────
-          Lues dans `catalog.php?action=brands`, logos en URL complète. Le
-          carrousel se masque tout seul tant qu'aucune marque n'a de logo : un
-          carrousel d'images sans images n'est pas un carrousel. */}
       <BrandCarousel />
-
-      {/* Les derniers articles mis en ligne — `catalog.php?action=latest`. */}
-      <VitrineSection id="nouveautes" />
-      <CartesPlusieursFois />
-
-      {/* Chiffres du catalogue — `catalog.php?action=stats`. */}
-      <AnimatedStats />
-
-      {/* Sélection éditoriale de PocketApp : seules les catégories marquées
-          « Mise en avant » apparaissent, avec leur photo miroir si elle existe. */}
       <FeaturedCategoriesSection />
 
-      {/* Les fiches « Mettre en avant » de PocketApp —
-          `catalog.php?action=featured-products`. Absente tant qu'aucune ne
-          l'est, ou que l'action n'est pas sur le serveur. */}
-      <VitrineSection id="coupsDeCoeur" className="bg-gray-50" />
+      <div className="container-divi accueil-vitrines">
+        <VitrineSection id="nouveautes" />
+        <VitrineSection id="coupsDeCoeur" />
+      </div>
+      <CartesPlusieursFois />
 
-      {/* Idées que le pass Culture paie en entier — liste de slugs dans
-          `config/passCulture.js`, prix et stock lus dans `catalog.php`. */}
+      <div className="accueil-editorial">
+        <div className="container-divi accueil-editorial-grille">
+          <DansLaPresse compact />
+          <EnDirectDuMagasin />
+        </div>
+      </div>
 
-      {/* « Notre catalogue », avec sa barre de recherche, à l'ancre
-          `#ProduitsVedettes`. */}
-      <AxeCatalogSearchSection />
+      <AnimatedStats />
 
       {/* Section Contact / CTA */}
       <section

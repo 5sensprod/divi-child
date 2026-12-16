@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Clock3, CreditCard, Facebook, Ticket } from "lucide-react";
+import { Clock3, CreditCard, Facebook, Instagram, Ticket } from "lucide-react";
+import { PROFILS_MAGASIN } from "../../config/videosMagasin";
 
 const jourParis = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -46,11 +47,18 @@ export default function InfosMagasin() {
           <strong>Pass Culture</strong>
           <strong>3 ou 4× sans frais</strong>
         </p>
-        <a href="https://www.facebook.com/AxeMusique51" target="_blank"
-          rel="noopener noreferrer" aria-label="Facebook Axe Musique (nouvel onglet)">
-          <Facebook size={14} fill="currentColor" aria-hidden="true" />
-          Facebook
-        </a>
+        <div className="axe-infos-reseaux">
+          <a href={PROFILS_MAGASIN.Facebook} target="_blank"
+            rel="noopener noreferrer" aria-label="Facebook Axe Musique (nouvel onglet)">
+            <Facebook size={14} fill="currentColor" aria-hidden="true" />
+            <span>Facebook</span>
+          </a>
+          <a href={PROFILS_MAGASIN.Instagram} target="_blank"
+            rel="noopener noreferrer" aria-label="Instagram Axe Musique (nouvel onglet)">
+            <Instagram size={14} aria-hidden="true" />
+            <span>Instagram</span>
+          </a>
+        </div>
       </div>
     </section>
   );

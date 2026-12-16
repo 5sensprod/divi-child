@@ -1,0 +1,148 @@
+.presse {
+  padding: clamp(32px, 5vw, 72px) 0;
+  background: linear-gradient(125deg,#f9fafc,#f0fbff);
+  color: #14213e;
+  scroll-margin-top: 150px;
+}
+.presse h2 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.35em;
+  font-weight:800;
+  font-size:clamp(28px,4vw,52px);
+  letter-spacing:-.04em;
+  margin-bottom:clamp(18px,3vw,34px);
+}
+.presse h2 svg { width:.86em; height:.86em; color:#d81568; }
+.presse-slider {
+  max-width:1100px;
+  margin:auto;
+  position:relative;
+  background:white;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 12px 40px #0e254916,0 1px 3px #16224112;
+}
+.presse-article { display:grid; grid-template-columns:41% 1fr; min-height:420px; }
+.presse-art {
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 98% 92%,#126285,transparent 58%),radial-gradient(ellipse at 0 0,#64214f,transparent 68%),#111932;
+  container-type:inline-size;
+}
+.presse-disque,.presse-pochette {
+  position:absolute;
+  top:50%;
+  width:60%;
+  aspect-ratio:1;
+  box-shadow:0 12px 25px #070d2880;
+}
+.presse-disque {
+  right:6%;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,#ffe484 1%,var(--encre) 1.5% 29%,transparent 30%),
+    repeating-radial-gradient(circle,#ffffff14 0 1px,transparent 1px 3px),
+    conic-gradient(from 25deg,#070911,#39425a 9%,#070911 17% 43%,#485066 52%,#090a0f 61% 86%,#272939 94%,#080b12);
+  border:3px solid #060816;
+}
+.presse-pochette {
+  left:9%;
+  transform:translateY(-50%) rotate(-7deg);
+  background:var(--encre);
+  color:#fff4da;
+  overflow:hidden;
+  padding:5%;
+  border:1px solid #ffffff50;
+}
+.presse-pochette small { display:flex; justify-content:space-between; font:bold 2.45cqw/1 Arial,sans-serif; letter-spacing:.09em; }
+.presse-pochette strong { display:block; font: bold 10cqw/.92 Georgia,serif; letter-spacing:-.065em; margin-top:10%; }
+.presse-pochette svg { position:absolute; bottom:0; left:0; width:100%; }
+.presse-texte { padding:clamp(28px,3.5vw,52px); align-self:center; }
+.presse-source { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; font-size:15px; color:#55647c; }
+.presse-source strong { color:#b91659; }
+.presse-source time::before { content:"•"; margin-right:12px; color:#96a4b8; }
+.presse h3 { margin:18px 0 14px; font-size:clamp(25px,2.4vw,35px); line-height:1.1; font-weight:800; letter-spacing:-.025em; text-wrap:balance; }
+.presse-texte p { color:#44546a; font-size:17px; line-height:1.55; }
+.presse-texte a { display:inline-flex; gap:10px; align-items:center; margin-top:26px; padding:13px 22px; background:#cf1261; color:white; border-radius:28px; font-weight:700; }
+.presse-texte a:hover { background:#a90e50; }
+.presse-commandes { position:absolute; right:32px; bottom:26px; display:flex; align-items:center; gap:8px; }
+.presse-commandes button { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; border:1px solid #c9d4e5; }
+.presse-commandes button:hover { color:#be1459; background:#fff0f8; }
+.presse-commandes span { order:-1; font-size:14px; font-variant-numeric:tabular-nums; margin-right:6px; color:#55647c; }
+.presse :focus-visible { outline:3px solid #0891b2; outline-offset:2px; }
+@media(prefers-reduced-motion:no-preference) {
+  .presse-pochette { animation:presse-entree .42s ease-out; }
+  @keyframes presse-entree { from { transform:translate(-12%,-50%) rotate(-12deg); opacity:.5; } }
+}
+@media(min-width:901px) {
+  .presse-texte { padding-bottom:108px; }
+  .presse-texte a { position:absolute; bottom:32px; }
+  .presse-commandes { bottom:38px; }
+}
+@media(max-width:900px) {
+  .presse-slider { max-width:540px; }
+  .presse-article { display:block; }
+  .presse-art { height:clamp(180px,55vw,260px); }
+  .presse-disque,.presse-pochette { width:42%; }
+  .presse-pochette { left:19%; padding:3.5%; }
+  .presse-pochette small { font-size:1.8cqw; }
+  .presse-pochette strong { font-size:7cqw; }
+  .presse-disque { right:17%; }
+  .presse-texte { padding:22px 20px; }
+  .presse-source { font-size:13px; gap:4px 8px; }
+  .presse-source time::before { margin-right:7px; }
+  .presse h3 { margin:12px 0; font-size:23px; }
+  .presse-texte p { font-size:15px; line-height:1.45; }
+  .presse-texte a { margin-top:18px; font-size:14px; padding:10px 16px; }
+  .presse-commandes { position:static; justify-content:center; padding:14px 0; border-top:1px solid #e6ecf4; }
+}
+
+/* La carte la plus longue réserve la place pour éviter les sauts au défilement. */
+.presse-pages { display: grid; }
+.presse-pages > div { grid-area: 1 / 1; }
+.presse-pages > [aria-hidden=true] { visibility: hidden; }
+
+.presse-compacte {
+  min-width: 0;
+  align-content: center;
+  padding: clamp(18px, 3vw, 36px);
+  background: linear-gradient(155deg, #211932, #101c34);
+  color: #fff;
+}
+.presse-compacte .container-divi { width: 100%; padding-inline: 0; }
+.presse-compacte h2 { font-size: clamp(24px, 2.2vw, 31px); margin-bottom: 14px; }
+.presse-compacte h2 svg { color: #f583b0; }
+.presse-compacte .presse-slider { border-radius: 16px; }
+.presse-compacte .presse-article { display: block; min-height: 0; color: #14213e; }
+.presse-compacte .presse-art { height: 136px; }
+.presse-compacte .presse-pochette, .presse-compacte .presse-disque { width: 112px; }
+.presse-compacte .presse-pochette { left: calc(50% - 80px); padding: 9px; }
+.presse-compacte .presse-disque { right: calc(50% - 80px); }
+.presse-compacte .presse-pochette strong { font-size: 20px; }
+.presse-compacte .presse-pochette small { font-size: 5px; }
+.presse-compacte .presse-texte { padding: 14px 16px; }
+.presse-compacte .presse-source { font-size: 12px; gap: 2px 7px; }
+.presse-compacte .presse-source time::before { margin-right: 7px; }
+.presse-compacte h3 { font-size: 18px; margin: 8px 0 0; text-wrap: pretty; }
+.presse-compacte .presse-pages p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.presse-compacte .presse-texte a { position: static; margin-top: 12px; font-size: 13px; padding: 7px 12px; }
+.presse-compacte .presse-commandes {
+  position: static;
+  justify-content: center;
+  padding: 8px;
+  color: #14213e;
+  border-top: 1px solid #e6ecf4;
+}
+@media (max-width: 1023px) {
+  .presse-compacte .presse-slider { max-width: 470px; }
+}

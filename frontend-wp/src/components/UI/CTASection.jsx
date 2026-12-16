@@ -1,13 +1,14 @@
 // src/components/UI/CTASection.jsx
-import React from "react";
-import { Phone, Mail, MapPin, Clock, Check } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, Phone, Mail, MapPin, Clock, Check } from "lucide-react";
 import LeafletMap from "./LeafletMap";
+import "./carteMagasin.css";
 
 const CTASection = ({
   phone = "0326657495",
   email = "contact@axemusique.shop",
   showMap = true,
-  mapTheme = "light", // "light" | "dark" | "grayscale"
+  mapTheme = "dark", // "light" | "dark" | "grayscale"
   storeInfo = {
     name: "Axe Musique",
     address: "4 rue Lochet, 51000 Châlons En Champagne",
@@ -23,26 +24,32 @@ const CTASection = ({
     "Réglage & reprise atelier",
   ],
 }) => {
-  // Choix tuile Leaflet (couleurs de carte)
+  const [choixVue, setVueCarte] = useState(null);
+  const vueCarte = choixVue ?? mapTheme;
+  const [latitude, longitude] = storeInfo.coordinates;
+  const reperes = useMemo(() => [{
+    position: [latitude, longitude],
+    label: storeInfo.name,
+    popup: storeInfo.address,
+  }], [latitude, longitude, storeInfo.name, storeInfo.address]);
+  const cleCarto = import.meta.env.VITE_CARTO_BASEMAP_KEY?.trim();
+  const parametreCarto = cleCarto ? `?key=${encodeURIComponent(cleCarto)}` : "";
   const tileSets = {
     light: {
-      url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+      url: `https://basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png${parametreCarto}`,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
     },
     dark: {
-      url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+      url: `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png${parametreCarto}`,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
     },
-    grayscale: {
-      url: "https://tiles.wmflabs.org/bw-mapnik/{z}/{x}/{y}.png",
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>',
-    },
   };
 
-  const { url: tileUrl, attribution } = tileSets[mapTheme] || tileSets.light;
+  const tuiles = cleCarto && vueCarte !== "grayscale"
+    ? (tileSets[vueCarte] || tileSets.light)
+    : null;
 
   // Fonction pour rendre le nom avec les polices personnalisées
   const renderStoreName = (name) => {
@@ -145,27 +152,35 @@ const CTASection = ({
 
           {/* Colonne carte */}
           {showMap && (
-            <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-sm p-3 md:p-4">
-              <div className="relative h-[300px] md:h-[360px] rounded-xl overflow-hidden">
+            <div className="carte-magasin rounded-2xl p-3 md:p-4">
+              <div
+                className="carte-magasin-fenetre relative rounded-xl overflow-hidden"
+                data-vue={vueCarte}
+                data-fond-local={!tuiles}
+              >
                 <LeafletMap
                   center={storeInfo.coordinates}
-                  zoom={15}
-                  className="w-full h-full"
-                  tileUrl={tileUrl}
-                  attribution={attribution}
-                  markers={[
-                    { position: storeInfo.coordinates, popup: storeInfo.name },
-                  ]}
+                  zoom={16}
+                  className="w-full h-full carte-magasin-plan"
+                  tileUrl={tuiles?.url}
+                  attribution={tuiles?.attribution}
+                  markers={reperes}
                 />
+                <div className="carte-magasin-vues" role="group" aria-label="Fond de carte">
+                  <button type="button" aria-pressed={vueCarte === "dark"}
+                    onClick={() => setVueCarte("dark")}>Sombre</button>
+                  <button type="button" aria-pressed={vueCarte === "light"}
+                    onClick={() => setVueCarte("light")}>Clair</button>
+                </div>
               </div>
-              <div className="mt-3 text-center">
+              <div className="carte-magasin-actions">
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${storeInfo.coordinates[0]},${storeInfo.coordinates[1]}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-sm text-white/80 hover:text-white underline-offset-4 hover:underline"
+                  className="carte-magasin-itineraire"
                 >
-                  Ouvrir dans Google Maps →
+                  Ouvrir dans Google Maps <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               </div>
             </div>

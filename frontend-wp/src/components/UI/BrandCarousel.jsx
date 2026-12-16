@@ -103,7 +103,7 @@ const BrandCarousel = () => {
         <div
           className="flex items-center gap-14 w-max"
           {...auto.interactions}
-          style={{ animation: auto.reduit ? "none" : "brandScroll 55s linear infinite",
+          style={{ animation: auto.reduit ? "none" : "brandScroll 165s linear infinite",
             animationPlayState: auto.lecture ? "running" : "paused" }}
         >
           {(auto.reduit ? brandsWithImage : doubled).map((brand, i) => (

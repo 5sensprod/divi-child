@@ -1,0 +1,116 @@
+
+.carte-magasin {
+  min-width: 0;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid transparent;
+  background: linear-gradient(155deg, #182043, #0d142a 65%) padding-box,
+    linear-gradient(135deg, #73e5ff9c, #293d68 36%, #d7468e92) border-box;
+  box-shadow: 0 0 26px #45c8ff18, 0 18px 35px #06081180;
+}
+.carte-magasin-fenetre { min-height: 300px; flex: 1; }
+.carte-magasin-fenetre > .leaflet-container { position: absolute; inset: 0; isolation: isolate; }
+.carte-magasin-actions { display: flex; justify-content: center; }
+@media (min-width: 1024px) {
+  .carte-magasin-fenetre { min-height: 410px; }
+}
+.carte-magasin-plan.leaflet-container { background: #141d38; }
+.carte-magasin-fenetre[data-vue="light"] .carte-magasin-plan.leaflet-container { background: #e7e5df; }
+.carte-magasin-vues {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 450;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  color: #d3e6f4;
+  border: 1px solid #78dffb74;
+  border-radius: 9px;
+  background: #111b33;
+  font-size: .79rem;
+  font-weight: 650;
+}
+.carte-magasin-vues button {
+  min-height: 34px;
+  padding-inline: 9px;
+  border-radius: 5px;
+}
+.carte-magasin-vues button:hover { color: #fff; }
+.carte-magasin-vues button[aria-pressed="true"] { color: #d9faff; background: #31466b; }
+.carte-magasin-fenetre[data-vue="dark"][data-fond-local="true"] .leaflet-tile-pane {
+  filter: grayscale(1) invert(.9) sepia(.35) hue-rotate(174deg) saturate(1.7)
+    brightness(.93) contrast(.96);
+}
+.carte-magasin-fenetre[data-vue="grayscale"] .leaflet-tile-pane { filter: grayscale(1); }
+.carte-magasin-plan .leaflet-bar {
+  overflow: hidden;
+  border: 1px solid #78dffb74;
+  border-radius: 9px;
+  box-shadow: 0 0 16px #2fd9ff36;
+}
+.carte-magasin-plan .leaflet-bar a {
+  color: #b6f2ff;
+  background: #182445;
+  border-color: #50678c;
+}
+.carte-magasin-plan .leaflet-bar a:hover { background: #23375c; color: #fff; }
+.carte-magasin-plan .leaflet-bar a.leaflet-disabled { color: #95a3ba; background: #11182a; }
+.carte-magasin .carte-magasin-plan .leaflet-control-attribution { background: #121b32f0; color: #e1e9fa; }
+.carte-magasin .carte-magasin-plan .leaflet-control-attribution a { color: #a4efff; }
+.carte-magasin-plan .leaflet-popup-content-wrapper,
+.carte-magasin-plan .leaflet-popup-tip {
+  color: #fff;
+  background: #182445;
+  box-shadow: 0 0 0 1px #78dffb85, 0 8px 20px #0007;
+}
+.carte-magasin-plan .leaflet-popup-close-button { color: #a4efff !important; }
+.carte-magasin-plan .leaflet-popup-content { font-weight: 650; }
+.carte-magasin-repere {
+  background: #11192af2;
+  border: 1px solid #89eaff;
+  border-radius: 13px;
+  box-shadow: 0 0 15px #60d9ff80, 0 8px 22px #0007, inset 0 0 10px #e5449a29;
+}
+.carte-magasin .leaflet-container .carte-magasin-repere {
+  display: grid;
+  place-items: center;
+  color: #f3fbff;
+  font: 14px/1 system-ui, sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 0 9px #f759a495;
+}
+.carte-magasin-signature { display: grid; justify-items: center; gap: 1px; }
+.carte-magasin-signature > span { position: static; transform: none; }
+.carte-magasin-signature .logo-text-axe { font-size: 19px; line-height: 1; }
+.carte-magasin-signature .logo-text-musique { font-size: 11px; line-height: 1; }
+.carte-magasin-repere::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  background: #11192a;
+  border-right: 1px solid #f38ec2;
+  border-bottom: 1px solid #f38ec2;
+  transform: rotate(45deg);
+}
+.carte-magasin-repere:hover, .carte-magasin-repere:focus-visible { box-shadow: 0 0 20px #f759a4ab; }
+.carte-magasin .carte-magasin-itineraire {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid #78dffb74;
+  border-radius: 999px;
+  color: #caF6ff;
+  background: #192645;
+  font-size: .875rem;
+}
+.carte-magasin .carte-magasin-itineraire:hover { background: #37456f; text-decoration: underline; }
+.carte-magasin :focus-visible { outline: 2px solid #9deafa; outline-offset: 2px; }

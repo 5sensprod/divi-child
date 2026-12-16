@@ -1,0 +1,135 @@
+.direct-magasin {
+  padding-block: clamp(32px, 5vw, 72px);
+  color: #fff;
+  background: radial-gradient(ellipse at 92% 10%, #123a54, transparent 53%),
+    radial-gradient(ellipse at 0% 100%, #401a48, transparent 55%), #11172c;
+  scroll-margin-top: 132px;
+}
+.direct-magasin .container-divi { max-width: 1280px; }
+.direct-entete {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+.direct-entete h2 {
+  font: 800 clamp(29px, 4vw, 54px)/1.07 Epilogue, sans-serif;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.direct-entete h2 span { color: #9deafa; }
+.direct-profils { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+.direct-profils a, .direct-dialog a { display: inline-flex; gap: 7px; align-items: center; color: #a4eafb; }
+.direct-profils a:hover, .direct-dialog a:hover { text-decoration: underline; }
+.direct-piste {
+  --ecart: 14px;
+  --carte: calc((100% - var(--ecart) * 4) / 5);
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--carte);
+  gap: var(--ecart);
+  margin-top: 22px;
+  padding: 4px 4px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 4px;
+  scrollbar-color: #9d638c #20273d;
+  scrollbar-width: thin;
+}
+.direct-piste li { min-width: 0; scroll-snap-align: start; }
+.direct-carte { text-align: start; width: 100%; }
+.direct-affiche {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid #ffffff26;
+  border-radius: 17px;
+  color: #b3f1ff;
+  background: radial-gradient(ellipse at 20% 5%, #584163, transparent 68%), #192b44;
+}
+.direct-affiche img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.direct-carte strong { display: block; padding-top: 8px; line-height: 1.3; }
+.direct-carte time { color: #d3cbdf; font-size: .83rem; }
+.direct-play, .direct-plateforme {
+  position: absolute;
+  color: #fff;
+  background: #10152bd9;
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+}
+.direct-play { display: grid; place-items: center; width: 56px; height: 56px; }
+.direct-carte:hover .direct-play { background: #ae175a; }
+.direct-plateforme { inset: 9px 9px auto auto; width: 34px; height: 34px; padding: 7px; }
+.direct-commandes { margin-top: 12px; display: flex; justify-content: flex-end; gap: 8px; }
+.direct-commandes button, .direct-dialog header button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+}
+.direct-commandes button:hover, .direct-dialog header button:hover { color: #fbb6d5; }
+.direct-magasin :focus-visible { outline: 2px solid #a4eafb; outline-offset: 2px; }
+.direct-dialog {
+  max-width: min(94vw, 540px);
+  max-height: 94dvh;
+  margin: auto;
+  color: #fff;
+  background: #11172c;
+  border: 1px solid #637497;
+  border-radius: 18px;
+}
+.direct-dialog::backdrop { background: #070a17dc; }
+.direct-dialog-contenu { padding: clamp(12px, 3vw, 22px); }
+.direct-dialog header, .direct-dialog footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.direct-dialog header { margin-bottom: 12px; }
+.direct-dialog header h3 { font-weight: 750; line-height: 1.2; }
+.direct-dialog footer { flex-wrap: wrap; margin-top: 12px; font-size: .86rem; }
+.direct-dialog footer button { text-decoration: underline; }
+.direct-dialog iframe {
+  display: block;
+  width: min(100%, 400px);
+  height: min(660px, 70dvh);
+  margin: auto;
+  border: 0;
+  background: #fff;
+}
+.direct-consent {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  align-content: center;
+  gap: 16px;
+  min-height: min(360px, 50dvh);
+  padding: 16px;
+  background: #202a46;
+  border-radius: 12px;
+}
+.direct-consent button {
+  padding: 10px 14px;
+  background: #ad1857;
+  border-radius: 20px;
+}
+@media (max-width: 1279px) {
+  .direct-piste { --carte: calc((100% - var(--ecart) * 3) / 4); }
+}
+@media (max-width: 1023px) {
+  .direct-piste { --carte: calc((100% - var(--ecart) * 2) / 3); }
+}
+@media (max-width: 700px) {
+  .direct-piste { --carte: calc((100% - var(--ecart)) / 2); }
+}
+@media (max-width: 479px) {
+  .direct-piste { --carte: 74%; }
+}

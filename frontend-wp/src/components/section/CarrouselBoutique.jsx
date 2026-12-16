@@ -165,15 +165,15 @@ export default function CarrouselBoutique() {
             {passCulture && <span className="axe-show-pass"><Ticket size={15} aria-hidden="true" /> Pass Culture</span>}
             {enPlusieursFois && <span className="axe-show-pass axe-show-fois"><CreditCard size={15} aria-hidden="true" /> 3 ou 4× sans frais</span>}
             {nouveaute && <span className="axe-show-new"><Sparkles size={15} aria-hidden="true" /> Nouveauté</span>}
-            <AxeFeaturedBadge featured={produit.featured} />
-            <AxeConditionBadge state={produit.commercial_state} />
-            <AxeSaleBadge state={produit.sale_state} />
+            <AxeFeaturedBadge featured={produit.featured} size="md" />
+            <AxeConditionBadge state={produit.commercial_state} size="md" />
+            <AxeSaleBadge state={produit.sale_state} size="md" />
           </div>
           <p className="axe-show-brand">{produit.brand.name}</p>
           <Title tag="h2" mode="oceanNight" bold showAnimation={false}>{produit.title}</Title>
           {description && <p className="axe-show-extrait">{description}</p>}
           <div className="axe-show-actions">
-            <AxePrice product={produit} size="lg" priceClassName="text-white" />
+            <AxePrice product={produit} size="lg" className="axe-show-prix" priceClassName="text-white" />
             <Link to={`/produit/${produit.slug}`} onMouseEnter={() => setSurvol(true)} onMouseLeave={() => setSurvol(false)}>Découvrir le produit <ArrowRight size={17} aria-hidden="true" /></Link>
           </div>
         </div>

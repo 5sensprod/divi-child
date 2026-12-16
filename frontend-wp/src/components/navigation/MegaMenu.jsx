@@ -47,7 +47,9 @@ const MegaMenu = ({ item, isOpen, onToggle, onClose }) => {
         }
       }}>
       {direct && (
-        <MenuLink item={item} className="nav-link nav-link-inactive !pr-0"
+        <MenuLink item={item} className={`nav-link !pr-0 ${
+          item.isActive ? "nav-link-active underline decoration-2 underline-offset-8" : "nav-link-inactive"
+        }`}
           onClick={() => { if (isOpen) onClose(); }} onMouseEnter={handleMouseEnter} />
       )}
       <button
