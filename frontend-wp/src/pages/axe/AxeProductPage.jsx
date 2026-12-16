@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 
 import { fetchProductBySlug } from "../../services/axeCatalog";
 import Background from "../../components/UI/Background";
-import Breadcrumb from "../../components/UI/Breadcrumb";
+import { useFilAriane } from "../../context/FilArianeContext";
 import Title from "../../components/UI/Title";
 import StockBadge from "../../components/Product/StockBadge";
 import AxeConditionBadge from "../../components/Product/AxeConditionBadge";
@@ -155,6 +155,16 @@ function descriptionParts(html) {
   return { intro, blocks: [doc.body.innerHTML, second.innerHTML].filter(x => x.trim()) };
 }
 
+const filDuProduit = ({ product, categories = [] }) => {
+  const rayon = categories.find(c => c.slug !== "occasions") || categories[0];
+  return [
+    { label: "Accueil", path: "/" },
+    { label: "Boutique", path: "/shop" },
+    ...(rayon ? [{ label: rayon.name, path: `/categorie-produit/${rayon.slug}` }] : []),
+    { label: product.sku || product.title },
+  ];
+};
+
 const AxeProductPage = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -184,19 +194,14 @@ const AxeProductPage = () => {
 
   const { loading, error, data } = state;
   useTitrePage(error ? "Produit introuvable" : data?.product?.title);
+  // Le fil d'Ariane vit dans le header, sous le menu réduit (`FilArianeContext`).
+  useFilAriane(data?.product ? filDuProduit(data) : null);
 
   if (loading) {
     return (
       <div>
-        <div className="h-[64px] lg:h-[76px]" aria-hidden="true" />
-        <section className="sticky top-[80px] z-[990] overflow-hidden py-3 lg:top-[94px]">
-          <Background variant="ocean-night" opacity={1} animated={true} />
-          <div className="container-divi relative z-20">
-            <div className="flex justify-end">
-              <Breadcrumb loading />
-            </div>
-          </div>
-        </section>
+        {/* La hauteur du header réduit et de son fil d'Ariane. */}
+        <div className="h-[175px] bg-slate-900 lg:h-[178px]" aria-hidden="true" />
 
         <ProductPageBodySkeleton />
       </div>
@@ -236,22 +241,15 @@ const AxeProductPage = () => {
   }
 
   const { product, categories = [] } = data;
-
   const rayon = categories.find(c => c.slug !== "occasions") || categories[0];
+
   const { intro, blocks } = descriptionParts(product.description);
-  const breadcrumbItems = [
-    { label: "Accueil", path: "/" },
-    { label: "Boutique", path: "/shop" },
-    ...(rayon ? [{ label: rayon.name, path: `/categorie-produit/${rayon.slug}` }] : []),
-    { label: product.sku || product.title },
-  ];
 
   return (
     <div className="bg-gray-50">
       <section className="fiche-hero relative overflow-hidden text-white">
         <Background variant="ocean-night" opacity={1} animated />
         <div className="container-divi relative z-10">
-          <Breadcrumb items={breadcrumbItems} />
           <div className="fiche-grille">
             <ProductGallery key={product.id} product={product} />
             <div className="fiche-titre">

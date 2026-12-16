@@ -1,4 +1,4 @@
-.fiche-hero { padding: 108px 0 34px; }
+.fiche-hero { padding: 178px 0 34px; } /* sous le header réduit + fil d'Ariane (162 px) */
 .fiche-grille { display: grid; grid-template-columns: min(42%, 490px) 1fr; gap: 0 clamp(32px,6vw,104px); padding-top: 24px; align-content: center; }
 .fiche-grille:not(:has(.fiche-photos)) { display: block; max-width: 860px; }
 .fiche-photos { grid-row: span 2; align-self: center; position: relative; min-width: 0; }
@@ -28,7 +28,7 @@ body:has(.fiche-zoom[open]) { overflow: hidden; }
 .fiche-details :is(h2,h3):first-child { margin-top: 0; font-size: 24px; color: #132444; border-left: 4px solid #da146a; padding-left: 14px; }
 .fiche-details li::marker { color: #db1469; }
 @media (max-width: 1023px) {
-  .fiche-hero { padding-top: 90px; }
+  .fiche-hero { padding-top: 175px; }
   .fiche-infos p { font-size: 16px; }
 }
 @media (max-width: 767px) {

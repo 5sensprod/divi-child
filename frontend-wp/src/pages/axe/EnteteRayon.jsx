@@ -5,7 +5,6 @@ import { usePhotoRayon } from "../../hooks/usePhotoRayon";
 import { fetchOnlineCategories } from "../../services/axeCatalog";
 import { useLectureAuto } from "../../hooks/useLectureAuto";
 import Background from "../../components/UI/Background";
-import Breadcrumb from "../../components/UI/Breadcrumb";
 import AxePrice from "../../components/Product/AxePrice";
 import Title from "../../components/UI/Title";
 import "./enteteRayon.css";
@@ -131,7 +130,6 @@ export default function EnteteRayon({ data, fil }) {
           </div>
         )}
         <div className="container-divi relative z-10">
-          <Breadcrumb items={fil} />
           <div className="rayon-corps">
             <div className="rayon-presentation">
               <Title tag="h1" bold mode="oceanNight" showAnimation={false}>{nom(category.name)}</Title>

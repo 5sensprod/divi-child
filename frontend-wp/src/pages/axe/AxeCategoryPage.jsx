@@ -24,6 +24,7 @@
 // explique pourquoi ce choix a été préféré au silence.
 
 import React, { useEffect, useRef, useState } from "react";
+import { useFilAriane } from "../../context/FilArianeContext";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -57,6 +58,20 @@ function slugFromPath(pathname) {
   const segments = pathname.split("/").filter(Boolean);
   return segments[segments.length - 1] || "";
 }
+
+// Même fil d'Ariane que la page produit, et pour la même raison : depuis une
+// sous-catégorie, remonter à la catégorie parente ne doit pas demander le
+// bouton « retour » du navigateur. La chaîne vient du serveur, de la racine
+// au parent direct ; la catégorie courante la referme, sans lien.
+const filDuRayon = (data) => [
+  { label: "Accueil", path: "/" },
+  { label: "Boutique", path: "/shop" },
+  ...(data?.ancestors || []).map((ancestor) => ({
+    label: ancestor.name,
+    path: `/categorie-produit/${ancestor.slug}`,
+  })),
+  ...(data?.category ? [{ label: data.category.name }] : []),
+];
 
 const AxeCategoryPage = () => {
   const location = useLocation();
@@ -97,6 +112,11 @@ const AxeCategoryPage = () => {
   }, [slug, page, recherche]);
 
   const { loading, error, data } = state;
+
+  // Le fil d'Ariane vit dans le header (`FilArianeContext`), sous le menu
+  // réduit : il reste visible au défilement. Appelé avant tout retour anticipé.
+  const rayonCourant = state.requestedSlug === slug ? data : null;
+  useFilAriane(rayonCourant?.category ? filDuRayon(rayonCourant) : null);
   // Le nom de la catégorie demandée seulement : pendant un changement de rayon,
   // `data` porte encore l'ancienne.
   useTitrePage(
@@ -143,19 +163,7 @@ const AxeCategoryPage = () => {
   const ancestors = data?.ancestors || [];
 
 
-  // Même fil d'Ariane que la page produit, et pour la même raison : depuis une
-  // sous-catégorie, remonter à la catégorie parente ne doit pas demander le
-  // bouton « retour » du navigateur. La chaîne vient du serveur, de la racine
-  // au parent direct ; la catégorie courante la referme, sans lien.
-  const breadcrumbItems = [
-    { label: "Accueil", path: "/" },
-    { label: "Boutique", path: "/shop" },
-    ...ancestors.map((ancestor) => ({
-      label: ancestor.name,
-      path: `/categorie-produit/${ancestor.slug}`,
-    })),
-    ...(category ? [{ label: category.name }] : []),
-  ];
+  const breadcrumbItems = filDuRayon(data);
   const products = data?.products || [];
   const visibleProducts = applyAxeFilters(products, filters);
   const total = data?.total || 0;

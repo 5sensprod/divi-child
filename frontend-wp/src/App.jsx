@@ -7,6 +7,7 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import { MenuProvider } from "./context/MenuContext";
+import { FilArianeProvider } from "./context/FilArianeContext";
 import Layout from "./components/Layout/Layout";
 import Home from "./pages/Home";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -149,6 +150,7 @@ const App = () => {
   return (
     <WishlistProvider>
       <MenuProvider>
+      <FilArianeProvider>
         <ThemeProvider initial="neon">
           <Router>
             <ScrollManager />
@@ -222,6 +224,7 @@ const App = () => {
             </Routes>
           </Router>
         </ThemeProvider>
+      </FilArianeProvider>
       </MenuProvider>
     </WishlistProvider>
   );

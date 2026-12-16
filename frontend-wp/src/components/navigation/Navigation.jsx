@@ -20,6 +20,8 @@ import MegaMenu from "./MegaMenu";
 import HeaderWishlistButton from "../navigation/HeaderWishlistButton";
 import HeaderTopBar from "./HeaderTopBar";
 import InfosMagasin from "./InfosMagasin";
+import Breadcrumb from "../UI/Breadcrumb";
+import { useFilArianeCourant } from "../../context/FilArianeContext";
 import { VitrinePanneau } from "./VitrineProduits";
 
 const Navigation = ({
@@ -32,6 +34,7 @@ const Navigation = ({
   scrollThreshold = HEADER_CONFIG.navigation.scrollThreshold,
   currentTheme = "neon",
   fixedCompact = false,
+  toujoursReduit = false,
   onSearchClick,
 }) => {
   const {
@@ -46,7 +49,8 @@ const Navigation = ({
   } = useNavigation(menuItems);
 
   const { navigation } = HEADER_CONFIG;
-  const compactHeader = fixedCompact || isScrolled;
+  const compactHeader = fixedCompact || toujoursReduit || isScrolled;
+  const fil = useFilArianeCourant();
 
   const afficherBandeau = !fixedCompact;
   const [vitrineOuverte, setVitrineOuverte] = useState(null);
@@ -196,6 +200,14 @@ const Navigation = ({
             </div>
           </div>
         </div>
+
+        {fil && (
+          <div className="axe-fil-ariane">
+            <div className="container-divi">
+              <Breadcrumb items={fil} />
+            </div>
+          </div>
+        )}
 
         {vitrineOuverte && (
           <VitrinePanneau

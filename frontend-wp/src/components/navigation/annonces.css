@@ -183,3 +183,22 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
 @media (min-width:1024px) {
   .page-content.pt-32 { padding-top: 184px; }
 }
+
+/* Fil d'Ariane des pages rayon et produit : une bande SOUS le menu réduit,
+   dans le header fixe, donc visible pendant tout le défilement. */
+.axe-fil-ariane {
+  flex: none;
+  background: #0d1a33f2;
+  border-top: 1px solid #ffffff14;
+  border-bottom: 1px solid #ffffff1f;
+  box-shadow: 0 4px 14px #0816304d;
+}
+.axe-fil-ariane .container-divi { display: flex; align-items: center; min-height: 34px; }
+.axe-fil-ariane nav { min-width: 0; font-size: 13px; }
+.axe-fil-ariane ol { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.axe-fil-ariane ol::-webkit-scrollbar { display: none; }
+.axe-fil-ariane li:last-child { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .axe-fil-ariane .container-divi { min-height: 30px; }
+  .axe-fil-ariane nav { font-size: 12px; }
+}

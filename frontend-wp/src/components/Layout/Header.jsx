@@ -12,6 +12,10 @@ const Header = () => {
   const [currentTheme, setCurrentTheme] = useState("neon");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const isProductPage = /^\/produit\/[^/]+\/?$/.test(location.pathname);
+  // Rayon et fiche produit : le menu est d'office dans son état RÉDUIT, celui
+  // qu'on a en descendant la page (bandeau et infos gardés), avec le fil
+  // d'Ariane dessous (16 décembre 2026, demande du propriétaire).
+  const toujoursReduit = isProductPage || /^\/categorie-produit\//.test(location.pathname);
 
   const handleSearchOpen = () => setIsSearchOpen(true);
   // Stable : `RechercheHeader` le rappelle à chaque navigation.
@@ -40,20 +44,20 @@ const Header = () => {
   }));
 
   return (
-    <header className={isProductPage ? "relative" : "relative axe-avec-annonces"}>
+    <header className="relative axe-avec-annonces">
       <div className="z-navigation">
         <Navigation
           menuItems={menuItems}
           siteTitle={HEADER_CONFIG.defaults.siteTitle}
           loading={loading}
           currentTheme={currentTheme}
-          fixedCompact={isProductPage}
+          toujoursReduit={toujoursReduit}
           onSearchClick={handleSearchOpen}
           {...HEADER_CONFIG.navigation}
         />
       </div>
 
-      {!isProductPage && <Annonces />}
+      <Annonces />
 
       <RechercheHeader ouvert={isSearchOpen} onFermer={handleSearchClose} />
     </header>
