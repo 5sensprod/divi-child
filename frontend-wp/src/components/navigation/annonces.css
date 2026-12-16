@@ -1,5 +1,4 @@
-/* Partager les 36 px de HeaderTopBar avec les entrées de vitrine.
-   Quand la navigation se compacte, HeaderTopBar est démonté. */
+/* Annonces et sélections partagent la première ligne. */
 .axe-annonces { display: none; }
 header.axe-avec-annonces nav.z-navigation > div:first-child > .container-divi.h-9 {
   justify-content: flex-end;
@@ -86,39 +85,45 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
   .axe-annonces button, .axe-annonces-liste[aria-hidden="true"] { display: none; }
 }
 
-/* HeaderTopBar occupe 36 px + 1 px de bordure. On conserve les 128 px
-   réservés par les pages, y compris avec deux lignes d'infos sur mobile. */
+/* Les annonces et les infos restent montées dans les deux états. */
 .axe-avec-annonces {
   --infos-hauteur: 30px;
-  --menu-hauteur: 60px;
+  --menu-hauteur: 102px;
+  --menu-compact: 60px;
 }
-.axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) {
+.axe-avec-annonces nav.z-navigation {
+  display: flex;
+  flex-direction: column;
   --nav-height: var(--menu-hauteur);
-  padding-bottom: 0;
+  --nav-height-scrolled: var(--menu-compact);
+  background: #111827;
 }
-.axe-avec-annonces nav.z-navigation > div:first-child:has(> .container-divi.h-9) {
-  margin-bottom: var(--infos-hauteur);
+.axe-avec-annonces .axe-menu-initial .axe-infos { order: 1; }
+.axe-avec-annonces nav.axe-menu-reduit {
+  background: linear-gradient(110deg, #162546, #1d4060);
+  box-shadow: 0 4px 16px #08163033;
 }
-.axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) .logo-container {
-  zoom: .48;
-  vertical-align: middle;
+.axe-avec-annonces nav.z-navigation > .container-divi > .grid {
+  transition: min-height .25s ease;
 }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) .logo-container { zoom: .66; }
+.axe-avec-annonces .logo-container { zoom: .72; vertical-align: middle; }
+.axe-avec-annonces .axe-menu-reduit .logo-container { zoom: .60; }
+@media (min-width:1024px) and (max-width:1279px) {
+  .axe-avec-annonces .logo-container { zoom: .88; }
+  .axe-avec-annonces .axe-menu-reduit .logo-container { zoom: .78; }
+}
+@media (max-width:1023px) {
+  .axe-avec-annonces { --menu-hauteur: 74px; --menu-compact: 52px; }
+  .axe-avec-annonces .logo-container { zoom: .59; }
+  .axe-avec-annonces .axe-menu-reduit .logo-container { zoom: .65; }
 }
 .axe-infos {
-  display: none;
-  position: fixed;
-  inset: 37px 0 auto;
-  z-index: var(--z-navigation);
+  flex: none;
   height: var(--infos-hauteur);
-  background: #10182eef;
+  background: #10182e;
   color: #cbd5e1;
   font-size: 13px;
   border-bottom: 1px solid #ffffff20;
-}
-.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-divi.h-9) .axe-infos {
-  display: block;
 }
 .axe-infos .container-divi {
   display: grid;
@@ -150,8 +155,7 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
   .axe-infos p { gap: 5px; }
 }
 @media (max-width: 767px) {
-  .axe-avec-annonces { --infos-hauteur: 39px; --menu-hauteur: 52px; }
-  .axe-avec-annonces nav.z-navigation:has(.container-divi.h-9) .logo-container { zoom: .44; }
+  .axe-avec-annonces { --infos-hauteur: 39px; }
   .axe-infos { font-size: clamp(10px, 3.2vw, 12px); line-height: 1.25; }
   .axe-infos .container-divi { grid-template-columns: 1fr auto; }
   .axe-paiements { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
@@ -164,10 +168,9 @@ header.axe-avec-annonces:has(nav.z-navigation > div:first-child > .container-div
 .axe-annonces-piste > ul:only-child { justify-content: flex-start; }
 .axe-annonces-piste > ul:only-child li::after { display: none; }
 
-/* Header réduit : la même barre d'infos, dans le flux du menu fixe, sous lui. */
-.axe-infos.axe-infos--repli {
-  display: block;
-  position: static;
-  margin-top: 8px;
-  margin-bottom: -8px; /* annule le py-2 du menu réduit sous la barre */
+.axe-avec-annonces nav.z-navigation > .container-divi { width: 100%; }
+/* Laisser le fil d’Ariane visible sous le grand menu fixe. */
+.page-content.pt-32 { padding-top: 158px; }
+@media (min-width:1024px) {
+  .page-content.pt-32 { padding-top: 184px; }
 }

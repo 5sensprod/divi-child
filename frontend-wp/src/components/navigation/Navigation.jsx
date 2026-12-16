@@ -48,9 +48,7 @@ const Navigation = ({
   const { navigation } = HEADER_CONFIG;
   const compactHeader = fixedCompact || isScrolled;
 
-  // Le bandeau (paiement, Pass Culture, vitrines) ne vit qu'en haut de page :
-  // header compact, il se replie et emporte la vitrine ouverte avec lui.
-  const afficherBandeau = !compactHeader;
+  const afficherBandeau = !fixedCompact;
   const [vitrineOuverte, setVitrineOuverte] = useState(null);
 
   // ── FERMER AVEC UN DÉLAI ─────────────────────────────────────────────────
@@ -89,17 +87,9 @@ const Navigation = ({
     return () => document.removeEventListener("keydown", surTouche);
   }, [vitrineOuverte]);
 
-  // Classes dynamiques optimisées
-  //
-  // Bandeau affiché : pas de marge haute, il occupe le haut du header, et la
-  // marge basse passe de 16 à 8 px. Le total — bandeau 36 px + 80 px + 8 px =
-  // 124 px — reste sous le `pt-32` (128 px) des pages boutique et catégorie :
-  // rien ne passe dessous.
   const navStateClasses = fixedCompact
     ? `${navigation.styles.background.scrolled} py-0`
-    : compactHeader
-      ? `${navigation.styles.background.scrolled} ${navigation.styles.padding.scrolled}`
-      : `${navigation.styles.background.normal} pb-2`;
+    : compactHeader ? "axe-menu-reduit" : "axe-menu-initial";
 
   const navClasses = `fixed top-0 left-0 right-0 w-full z-navigation transition-all duration-300 ${navStateClasses}`;
 
@@ -123,6 +113,7 @@ const Navigation = ({
           />
         )}
 
+        {afficherBandeau && <InfosMagasin />}
         <div
           className="container-divi"
           onMouseEnter={() => vitrineOuverte && planifierFermeture()}
@@ -215,12 +206,6 @@ const Navigation = ({
           />
         )}
 
-        {/* Header réduit : le bandeau du haut se replie, mais horaires du jour,
-            paiements acceptés (Pass Culture, 3 ou 4× sans frais) et Facebook
-            restent visibles, sous le menu — info importante pour venir en
-            magasin. Pas sur la fiche produit, dont le header est toujours
-            réduit et qui réserve juste la hauteur du menu. */}
-        {compactHeader && !fixedCompact && <InfosMagasin repli />}
       </nav>
 
       {/* Menu Mobile */}
