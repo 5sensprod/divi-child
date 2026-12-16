@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256" width="256" height="256">
+<title>Axe Musique — A néon</title>
+<defs>
+ <linearGradient id="neon" x1="0" y1=".3" x2="1" y2=".6"><stop stop-color="#ff3fd1"/><stop offset=".38" stop-color="#ff3fd1"/><stop offset=".61" stop-color="#a973ff"/><stop offset=".86" stop-color="#31d1ff"/></linearGradient>
+ <linearGradient id="face" x2=".95" y2=".25"><stop stop-color="#ffb5f2"/><stop offset=".35" stop-color="#fff5ff"/><stop offset=".65" stop-color="white"/><stop offset="1" stop-color="#abf7ff"/></linearGradient>
+ <filter id="aura" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="17"/></filter>
+ <filter id="tube" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+ <clipPath id="tile"><rect width="256" height="256" rx="52"/></clipPath>
+ <path id="A" transform="translate(30.54 231.5) scale(.126 -.126)" fill-rule="evenodd" d="M62 0 194 505Q258 509 294 512Q406 527 457.0 564.5Q508 602 539 644Q577 697 598 768L739 1287L702 1443L554 911Q528 812 507 761Q476 688 435 656Q382 618 315 605Q293 602 258 602Q247 606 243 607Q227 616 229 629Q231 644 236 651Q240 656 251 662Q267 662 278 662Q346 667 391 713Q415 737 433 781Q446 812 461 867L675 1644H1037L1485 -2L1073 0L998 249H543L461 0ZM267 761 497 1609Q506 1646 547 1646Q569 1646 576 1627Q578 1622 580 1609L371 854Q364 825 353.0 804.0Q342 783 324 772Q315 767 298.5 765.0Q282 763 267 761ZM629 607H892L861 508L746 485L821 410L803 302L905 357L1004 298L987 408L1068 485L955 507L911 607L773 1112Z"/>
+</defs>
+<g clip-path="url(#tile)">
+ <rect width="256" height="256" fill="#0c1026"/>
+ <g fill="url(#neon)" stroke="url(#neon)" stroke-linejoin="round">
+  <g filter="url(#aura)" opacity=".91"><use xlink:href="#A" stroke-width="84"/></g>
+  <g filter="url(#tube)"><use xlink:href="#A" stroke-width="43"/></g>
+  <use xlink:href="#A" stroke-width="24"/>
+ </g>
+ <use xlink:href="#A" fill="url(#face)"/>
+</g></svg>
