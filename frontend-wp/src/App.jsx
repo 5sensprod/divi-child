@@ -16,6 +16,7 @@ import AxeProductPage from "./pages/axe/AxeProductPage";
 import AxeShopPage from "./pages/axe/AxeShopPage";
 import LegalPage from "./pages/LegalPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import MesureAudience from "./hooks/MesureAudience";
 
 // ─── Le site n'a plus qu'une source ─────────────────────────────────────────
 // Depuis le 10 septembre 2026, WordPress et WooCommerce sont retirés : le
@@ -145,6 +146,8 @@ const App = () => {
         <ThemeProvider initial="neon">
           <Router>
             <ScrollManager />
+            {/* Compteur de visites, sans cookie : un signal par page (lot W2). */}
+            <MesureAudience />
             <Routes>
               <Route
                 path="/"

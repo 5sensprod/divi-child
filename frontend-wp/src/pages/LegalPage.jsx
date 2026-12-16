@@ -94,6 +94,21 @@ const LegalPage = () => {
             <p className="text-gray-700">M. GALICHET</p>
           </section>
 
+          {/* Mesure d'audience */}
+          <section className="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+              Mesure d'audience
+            </h2>
+            <p className="text-gray-700">
+              Ce site compte ses pages vues pour savoir quels produits et rayons
+              intéressent ses visiteurs. Cette mesure ne dépose aucun cookie,
+              n'enregistre ni adresse IP ni identifiant, et ne conserve que des
+              totaux par jour : la page vue, la provenance (moteur de recherche,
+              réseau social, accès direct) et le type d'appareil. Aucune donnée
+              n'est transmise à un tiers.
+            </p>
+          </section>
+
           {/* Hébergement */}
           <section className="bg-white rounded-lg shadow-md p-6 mb-6">
             <h2 className="text-2xl font-semibold text-gray-900 mb-4">
