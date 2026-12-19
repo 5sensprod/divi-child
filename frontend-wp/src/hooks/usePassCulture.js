@@ -68,8 +68,10 @@ export function useListe(cle, slugs, tient) {
 /** Les articles pass Culture qui tiennent aujourd'hui ; `null` pendant la lecture. */
 export const usePassCulture = () => useListe("pass", passCulture.produits, estPassCulture);
 
-// 3 ou 4× sans frais : en ligne, photo, en stock — aucun plafond de prix.
-export const tientFractionne = (p) => Boolean(p?.slug && p.image && p.stock > 0 && prixActuel(p) > 0);
+// 3× sans frais : en ligne, photo, en stock, et au moins 149 € (le seuil de
+// config/paiementFractionne.js) — sous le seuil, l'article n'est pas annoncé.
+export const tientFractionne = (p) =>
+  Boolean(p?.slug && p.image && p.stock > 0 && prixActuel(p) >= paiementFractionne.seuil);
 
 /** Les instruments de config/paiementFractionne.js qui tiennent ; `null` pendant la lecture. */
 export const usePaiementFractionne = () =>

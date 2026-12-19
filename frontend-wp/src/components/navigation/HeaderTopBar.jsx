@@ -7,7 +7,7 @@
 // « Services ») : le bandeau les remonte, il n'en invente pas.
 //
 // ⚠️ « EN MAGASIN ». Le site est une vitrine, il ne vend pas en ligne : un
-// « 4× sans frais » sans lieu laisserait croire à un paiement sur le site.
+// « 3× sans frais » sans lieu laisserait croire à un paiement sur le site.
 //
 // À droite (desktop seulement), les vitrines produits, dont le panneau est posé par `Navigation`, sous tout le
 // header. Une vitrine vide (aucun produit en avant, ou action pas encore sur le
@@ -22,7 +22,7 @@ import { CreditCard, Heart, Sparkles, Ticket, Wrench, Tag, RefreshCw } from "luc
 import { VITRINES, useVitrine } from "../../hooks/useVitrine";
 
 const MENTIONS = [
-  { id: "paiement", Icone: CreditCard, texte: "Paiement en 3 ou 4× sans frais en magasin" },
+  { id: "paiement", Icone: CreditCard, texte: "Paiement en 3× sans frais en magasin dès 149 €" },
   { id: "pass", Icone: Ticket, texte: "Pass Culture accepté" },
   { id: "atelier", Icone: Wrench, texte: "Atelier réparation et réglages" },
 ];

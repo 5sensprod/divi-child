@@ -1,6 +1,6 @@
 // src/components/section/CartesPlusieursFois.jsx
 // ═══════════════════════════════════════════════════════════════════════════
-// « VOTRE GUITARE DÈS … € PAR MOIS » — trois cartes illustrées, 3 ou 4× sans frais
+// « VOTRE GUITARE DÈS … € PAR MOIS » — trois cartes illustrées, 3× sans frais
 // ═══════════════════════════════════════════════════════════════════════════
 // Le montant n'est JAMAIS écrit à la main : pour chaque carte, le moins cher
 // des `candidats` de config/paiementFractionne.js qui tient aujourd'hui (en
@@ -69,14 +69,17 @@ export default function CartesPlusieursFois({ className = "" }) {
     <section aria-labelledby="plusieurs-fois" className={`bg-[#0b1024] py-10 ${className}`}>
       <div className="container-divi">
         <h2 id="plusieurs-fois" className="mb-1 text-2xl font-bold text-white">
-          Payez en 3 ou 4 fois sans frais
+          Payez en 3 fois sans frais
         </h2>
-        <p className="mb-6 text-sm text-slate-300">En magasin, conditions et modalités au comptoir.</p>
+        <p className="mb-6 text-sm text-slate-300">
+          En magasin, dès {paiementFractionne.seuil} €. Conditions et modalités au comptoir.
+        </p>
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {paiementFractionne.cartes.map((carte) => (
             <Carte key={carte.id} carte={carte} />
           ))}
         </ul>
+        <p className="mt-4 text-xs text-slate-400">{paiementFractionne.mentionLegale}</p>
       </div>
     </section>
   );

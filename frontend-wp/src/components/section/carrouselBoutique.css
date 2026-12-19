@@ -179,10 +179,19 @@
   box-shadow: 0 0 14px #ff3fd133;
 }
 
-/* 3 ou 4× sans frais : même pastille, en cyan. */
+/* 3× sans frais : même pastille, en cyan. */
 .axe-show-fois {
   border-color: #22d3ee;
   background: #22d3ee1f;
   color: #cffafe;
   box-shadow: 0 0 14px #31d1ff33;
+}
+
+/* Mention d'usage du crédit, sous le texte de la diapositive 3× : lisible, discrète. */
+.axe-show-mention {
+  margin-top: 12px;
+  max-width: 34rem;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #cbd5e1;
 }

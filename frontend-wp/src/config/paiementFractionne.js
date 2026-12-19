@@ -1,17 +1,17 @@
 // src/config/paiementFractionne.js
 // ═══════════════════════════════════════════════════════════════════════════
-// LA DIAPOSITIVE « 3 OU 4× SANS FRAIS » DU CARROUSEL DE LA BOUTIQUE
+// LE PAIEMENT EN 3× SANS FRAIS, DÈS 149 € — EN MAGASIN
 // ═══════════════════════════════════════════════════════════════════════════
 // Des instruments phares, assez chers pour que l'étalement ait un sens. Un
 // article n'est montré que s'il est en ligne, avec photo et en stock.
 //
 // Les mensualités sont calculées depuis le prix réel (utils/echeancier.js),
-// sur les seuils PROVISOIRES du propriétaire (`seuils`, plus bas).
-// ⚠️ Depuis le 20/11/2026, le paiement fractionné financé par un ORGANISME
-// relève du crédit à la consommation (service-public.gouv.fr, A18451) : sa
-// publicité doit alors porter « Attention ! Un crédit coûte de l'argent et doit
-// être remboursé. ». Mention RETIRÉE du site le 16/12/2026, décision du
-// propriétaire : à remettre si un organisme finance le paiement.
+// sur le seuil du propriétaire (`seuil`, plus bas).
+// Le 4× est RETIRÉ le 19/12/2026 (décision du propriétaire) : 3× seulement,
+// à partir de 149 €. Un article sous le seuil n'est annoncé nulle part.
+// Toute annonce du 3× porte `mentionLegale`, mot pour mot celle que le
+// propriétaire a choisie le 19/12/2026 (mention d'usage du crédit à la
+// consommation). Ne pas annoncer le 3× sans elle.
 //
 // POUR METTRE LA LISTE À JOUR : copier ici la partie de l'adresse après
 // /produit/.
@@ -23,17 +23,17 @@ export const paiementFractionne = {
     "mnu-ac25",
     "ora-cr20rt",
   ],
-  texte: "Réglez-le en 3 ou 4 fois sans frais, en magasin. Conditions et modalités au comptoir.",
+  texte: "Réglez-le en 3 fois sans frais, en magasin, dès 149 €. Conditions et modalités au comptoir.",
   // Cartes « Votre guitare dès … € par mois » (accueil et boutique). Pour
   // chaque carte, le PLUS BAS prix parmi `candidats` (en ligne, photo, en
-  // stock) donne la mensualité : prix ÷ 4, sans frais, au centime près. Le
+  // stock) donne la mensualité : prix ÷ 3, sans frais, au centime près. Le
   // chiffre suit donc le catalogue — jamais un montant rond posé à la main.
   // Ajouter un article moins cher à `candidats` fait baisser le « dès ».
-  fois: 4,
-  // Fiche produit (règle PROVISOIRE du propriétaire, 16/12/2026, « on
-  // affinera plus tard ») : 3× sans frais à partir de `trois` €, et dès
-  // `quatre` € (149 €, pas 150) le CHOIX entre 3× et 4×. Rien en dessous.
-  seuils: { trois: 100, quatre: 149 },
+  fois: 3,
+  // 3× sans frais à partir de 149 € (pas 150), borne incluse. Rien en dessous :
+  // ni encart sur la fiche, ni carte, ni diapositive.
+  seuil: 149,
+  mentionLegale: "Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.",
   cartes: [
     {
       id: "guitare",

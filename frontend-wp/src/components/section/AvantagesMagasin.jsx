@@ -9,10 +9,11 @@
 //
 // Rien n'est inventé : ce sont les colonnes « Services » et « Paiement » du
 // footer, et les montants du pass vérifiés dans config/passCulture.js.
-// ⚠️ Aucune mensualité ni condition pour le 3 ou 4× : tant que le magasin ne
-// les a pas données, le texte reste celui du bandeau du haut.
+// Le 3× sans frais dès 149 € porte la mention d'usage du crédit (config).
 
 import { CreditCard, MessageCircle, Ticket, Wrench } from "lucide-react";
+
+import { paiementFractionne } from "../../config/paiementFractionne";
 
 const AVANTAGES = [
   {
@@ -24,8 +25,8 @@ const AVANTAGES = [
   {
     id: "paiement",
     Icone: CreditCard,
-    titre: "3 ou 4× sans frais",
-    texte: "Paiement en plusieurs fois en magasin. Renseignez-vous au comptoir.",
+    titre: "3× sans frais dès 149 €",
+    texte: `Paiement en 3 fois en magasin. Renseignez-vous au comptoir. ${paiementFractionne.mentionLegale}`,
   },
   {
     id: "essais",

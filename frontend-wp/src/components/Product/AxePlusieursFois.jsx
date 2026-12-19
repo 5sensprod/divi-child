@@ -1,10 +1,10 @@
 // src/components/Product/AxePlusieursFois.jsx
 // ═══════════════════════════════════════════════════════════════════════════
-// L'ENCART « 3 OU 4× SANS FRAIS » DE LA FICHE PRODUIT
+// L'ENCART « 3× SANS FRAIS » DE LA FICHE PRODUIT
 // ═══════════════════════════════════════════════════════════════════════════
 // Calculé sur le prix ACTUEL de l'article (promo en cours comprise, jugée par
-// le serveur) : 3× dès 100 €, et dès 149 € le choix entre 3× et 4× —
-// `foisPour`, règle unique dans utils/echeancier.js. Sous 100 €, rien.
+// le serveur) : 3× dès 149 € — `foisPour`, règle unique dans
+// utils/echeancier.js. Sous 149 €, rien.
 // Mention obligatoire de la publicité pour un crédit (config).
 
 import { CreditCard } from "lucide-react";
@@ -40,6 +40,7 @@ export default function AxePlusieursFois({ product }) {
             </li>
           ))}
         </ul>
+        <p className="mt-1 text-[11px] text-slate-400">{paiementFractionne.mentionLegale}</p>
       </div>
     </div>
   );

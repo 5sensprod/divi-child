@@ -104,7 +104,7 @@ export default function CarrouselBoutique() {
       slide.description = TEXTE_PASS;
       base.splice(Math.min(1, base.length), 0, slide);
     }
-    // 3 ou 4× sans frais : un instrument phare, en QUATRIÈME position, sans
+    // 3× sans frais (dès 149 €) : un instrument phare, en QUATRIÈME position, sans
     // mensualité (voir config/paiementFractionne.js).
     const phare = fractionne?.filter(p => !erreurs.includes(p.image))
       .filter(p => !base.some(s => s.passCulture && s.produit.id === p.id));
@@ -163,7 +163,7 @@ export default function CarrouselBoutique() {
         <div className="axe-show-copy">
           <div className="axe-show-labels">
             {passCulture && <span className="axe-show-pass"><Ticket size={15} aria-hidden="true" /> Pass Culture</span>}
-            {enPlusieursFois && <span className="axe-show-pass axe-show-fois"><CreditCard size={15} aria-hidden="true" /> 3 ou 4× sans frais</span>}
+            {enPlusieursFois && <span className="axe-show-pass axe-show-fois"><CreditCard size={15} aria-hidden="true" /> 3× sans frais</span>}
             {nouveaute && <span className="axe-show-new"><Sparkles size={15} aria-hidden="true" /> Nouveauté</span>}
             <AxeFeaturedBadge featured={produit.featured} size="md" />
             <AxeConditionBadge state={produit.commercial_state} size="md" />
@@ -172,6 +172,7 @@ export default function CarrouselBoutique() {
           <p className="axe-show-brand">{produit.brand.name}</p>
           <Title tag="h2" mode="oceanNight" bold showAnimation={false}>{produit.title}</Title>
           {description && <p className="axe-show-extrait">{description}</p>}
+          {enPlusieursFois && <p className="axe-show-mention">{paiementFractionne.mentionLegale}</p>}
           <div className="axe-show-actions">
             <AxePrice product={produit} size="lg" className="axe-show-prix" priceClassName="text-white" />
             <Link to={`/produit/${produit.slug}`} onMouseEnter={() => setSurvol(true)} onMouseLeave={() => setSurvol(false)}>Découvrir le produit <ArrowRight size={17} aria-hidden="true" /></Link>

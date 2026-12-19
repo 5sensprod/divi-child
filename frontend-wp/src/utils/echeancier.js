@@ -15,18 +15,15 @@ export function echeancier(prix, fois) {
 }
 
 /**
- * Les nombres de fois proposés pour un prix : `[]` (trop bas), `[3]`, ou
- * `[3, 4]` — dès `seuils.quatre` le client a le CHOIX entre 3× et 4×.
- * Règle provisoire du propriétaire (16/12/2026), seuils dans la config,
- * bornes incluses.
+ * Les nombres de fois proposés pour un prix : `[]` (sous le seuil) ou `[3]`.
+ * 3× seulement, dès `seuil` (149 €, borne incluse) — le 4× est retiré le
+ * 19/12/2026, décision du propriétaire.
  */
 export function foisPour(prix) {
-  const { trois, quatre } = paiementFractionne.seuils;
-  if (!(prix >= trois)) return [];
-  return prix >= quatre ? [3, 4] : [3];
+  return prix >= paiementFractionne.seuil ? [paiementFractionne.fois] : [];
 }
 
-/** « 4 × 37,25 € » ou « 49,68 € puis 2 × 49,66 € ». */
+/** « 3 × 53,00 € » ou « 49,68 € puis 2 × 49,66 € ». */
 export function texteEcheances({ fois, echeance, premiere }) {
   return premiere === echeance
     ? `${fois} × ${euros(echeance)}`

@@ -45,7 +45,7 @@ export default function InfosMagasin() {
           <strong className="md:hidden">CB</strong>
           <Ticket size={15} aria-hidden="true" />
           <strong>Pass Culture</strong>
-          <strong>3 ou 4× sans frais</strong>
+          <strong>3× sans frais dès 149 €</strong>
         </p>
         <div className="axe-infos-reseaux">
           <a href={PROFILS_MAGASIN.Facebook} target="_blank"

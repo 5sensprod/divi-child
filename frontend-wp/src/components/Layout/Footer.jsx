@@ -176,7 +176,7 @@ const Footer = () => {
 
               <li className="flex items-center gap-3">
                 <InstallmentsIcon className="h-5 w-5 shrink-0 text-orange-300" />
-                <span>Paiement en 3 ou 4 fois</span>
+                <span>Paiement en 3 fois sans frais dès 149 €</span>
               </li>
             </ul>
           </FooterColumn>
